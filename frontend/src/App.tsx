@@ -1,11 +1,10 @@
-
 import { useCallback, useEffect, useState } from 'react';
 
 import Header from './components/Header';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import MinhaArea from './pages/MinhaArea';
-import CriarEstabelecimento from './pages/CriarEstabelecimento';
+import Admin from './pages/Admin';
 import LoginModal from './components/LoginModal';
 import NotificationModal from './components/NotificationModal';
 
@@ -13,12 +12,13 @@ import { useNotifications } from './context/NotificationContext';
 import { requisicao, type Area } from './services/api';
 
 import './styles/cliente.css';
-import './styles/loja.css';
+import './styles/admin.css';
 import './styles/modals.css';
 import './styles/auth.css';
 
 type AuthView = 'entrar' | 'cadastrar' | 'telefone' | 'verificar' | null;
-type Pagina = 'inicio' | 'area' | 'criar';
+
+type Pagina = 'inicio' | 'area' | 'admin';
 
 type CartItem = {
   id: number;
@@ -26,6 +26,7 @@ type CartItem = {
 };
 
 export default function App() {
+
   /* AUTENTICAÇÃO */
   const [auth, setAuth] = useState<AuthView>(null);
   const [area, setArea] = useState<Area | null>(null);
@@ -47,10 +48,17 @@ export default function App() {
 
   const logged = area !== null;
 
+  /* VERIFICAR SE POSSUI ESTABELECIMENTO */
+  const possuiLoja =
+    Array.isArray(area?.estabelecimentos) &&
+    area.estabelecimentos.length > 0;
+
   /* ATUALIZAR ÁREA */
   const atualizarArea = useCallback(async () => {
     const dados = await requisicao<Area>('/minha-area');
+
     setArea(dados);
+
     return dados;
   }, []);
 
@@ -60,23 +68,32 @@ export default function App() {
 
     requisicao<Area>('/minha-area')
       .then(dados => {
-        if (ativo) setArea(dados);
+        if (ativo) {
+          setArea(dados);
+        }
       })
       .catch(() => {
-        if (ativo) setArea(null);
+        if (ativo) {
+          setArea(null);
+        }
       })
       .finally(() => {
-        if (ativo) setCarregando(false);
+        if (ativo) {
+          setCarregando(false);
+        }
       });
 
     const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setAuth(null);
+      if (e.key === 'Escape') {
+        setAuth(null);
+      }
     };
 
     window.addEventListener('keydown', esc);
 
     return () => {
       ativo = false;
+
       window.removeEventListener('keydown', esc);
     };
   }, []);
@@ -89,6 +106,7 @@ export default function App() {
   /* AUTENTICAÇÃO CONCLUÍDA */
   const onAuthenticated = useCallback(async () => {
     await atualizarArea();
+
     setAuth(null);
     setPagina('area');
   }, [atualizarArea]);
@@ -111,41 +129,69 @@ export default function App() {
 
     try {
       await atualizarArea();
+
       setPagina('area');
     } catch {
+      setArea(null);
       setAuth('entrar');
     }
+  }
+
+  /* ABRIR PAINEL ADMINISTRATIVO */
+  function abrirAdmin() {
+
+    if (!logged) {
+      setAuth('entrar');
+      return;
+    }
+
+    if (!possuiLoja) {
+      notify(
+        'error',
+        'Acesso restrito',
+        'Você não possui nenhum estabelecimento cadastrado.'
+      );
+
+      return;
+    }
+
+    setAuth(null);
+    setPagina('admin');
   }
 
   /* SAIR DA CONTA */
   async function sair() {
     try {
-      await requisicao('/sair', {
+      await requisicao('/auth/sair', {
         method: 'POST'
       });
+
+      setArea(null);
+      setCartItems([]);
+      setPagina('inicio');
+      setAuth(null);
+
+      notify(
+        'success',
+        'Até logo',
+        'Sessão encerrada.'
+      );
+
     } catch {
+
       notify(
         'error',
         'Erro',
         'Não foi possível encerrar a sessão no servidor.'
       );
-      return;
+
     }
-
-    setArea(null);
-    setCartItems([]);
-    setPagina('inicio');
-
-    notify(
-      'success',
-      'Até logo',
-      'Sessão encerrada.'
-    );
   }
 
+  /* TROCAR DE CONTA */
   async function trocarConta() {
     try {
-      await requisicao('/sair', {
+      await requisicao('/auth/sair', {
         method: 'POST'
       });
 
@@ -153,17 +199,30 @@ export default function App() {
       setCartItems([]);
       setPagina('inicio');
       setAuth('entrar');
+
     } catch {
+
       notify(
         'error',
         'Erro',
         'Não foi possível trocar de conta.'
       );
+
     }
   }
 
+  /* RENDERIZAÇÃO DO PAINEL ADMINISTRATIVO */
+  if (pagina === 'admin' && logged && possuiLoja) {
+    return (
+      <>
+        <Admin />
 
-  /* RENDERIZAÇÃO */
+        <NotificationModal />
+      </>
+    );
+  }
+
+  /* RENDERIZAÇÃO DO CLIENTE */
   return (
     <>
       <Header
@@ -180,37 +239,42 @@ export default function App() {
       />
 
       {carregando ? (
+
         <main>
           <p>Carregando...</p>
         </main>
+
       ) : pagina === 'inicio' ? (
+
         <Home
           logged={logged}
           goAuth={goAuth}
           unavailable={unavailable}
           notify={notify}
         />
+
       ) : pagina === 'area' && area ? (
+
         <MinhaArea
           area={area}
-          onCriar={() => setPagina('criar')}
+          onAdmin={abrirAdmin}
         />
-      ) : pagina === 'criar' && area ? (
-        <CriarEstabelecimento
-          onVoltar={() => setPagina('area')}
-          onSalvo={async () => {
-            await atualizarArea();
-            setPagina('area');
-          }}
-        />
+
       ) : (
+
         <main>
+
           <p>Entre na sua conta para continuar.</p>
 
-          <button onClick={() => goAuth('entrar')}>
+          <button
+            type="button"
+            onClick={() => goAuth('entrar')}
+          >
             Entrar
           </button>
+
         </main>
+
       )}
 
       <Footer unavailable={unavailable} />

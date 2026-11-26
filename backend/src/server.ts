@@ -1,12 +1,13 @@
+
 import { app } from './app.js';
 import { banco } from './config/database.js';
 import { logger } from './utils/logger.js';
 
-// Define e valida a porta do servidor
-const port = Number(process.env.PORT ?? 3001);
+// Define e valida a porta do backend
+const port = Number(process.env.BACKEND_PORT ?? 3001);
 
 if (!Number.isSafeInteger(port) || port < 1 || port > 65535) {
-  throw new Error('PORT inválida');
+  throw new Error('BACKEND_PORT inválida');
 }
 
 // Verifica a conexão com o banco de dados
@@ -16,21 +17,29 @@ async function verificarBanco(): Promise<void> {
     conexao.release();
 
     await logger.info('MySQL conectado com sucesso.');
-  } catch (error) {
-    const mensagem = error instanceof Error
-      ? error.message
-      : 'Erro desconhecido';
+  } catch (erro) {
+    const mensagem = erro instanceof Error
+      ? erro.message
+      : String(erro);
 
     await logger.erro(`Falha na conexão com MySQL: ${mensagem}`);
 
-    process.exitCode = 1;
-    throw error;
+    throw erro;
   }
 }
 
-await verificarBanco();
+// Inicializa o backend
+async function iniciarServidor(): Promise<void> {
+  try {
+    await verificarBanco();
 
-// Inicia o servidor
-app.listen(port, '127.0.0.1', () => {
-  console.log(`API disponível na porta ${port}`);
-});
+    app.listen(port, process.env.HOST ?? '127.0.0.1', () => {
+      void logger.info(`API disponível na porta ${port}`);
+    });
+  } catch (erro) {
+    await logger.erro('Não foi possível iniciar o backend.');
+    process.exitCode = 1;
+  }
+}
+
+void iniciarServidor();

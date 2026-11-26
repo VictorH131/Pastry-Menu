@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { NoticeType } from '../context/NotificationContext';
 
 import logo from '../img/logos/logo-header.png';
-import cartIcon from '../img/logos/cart.png';
+import cartIcon from '../img/icons/cart.png';
 
 type AuthView =
   | 'entrar'

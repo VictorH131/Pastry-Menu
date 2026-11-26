@@ -1,4 +1,13 @@
-export type Loja = { id_loja: number; nome: string; url: string; descricao: string | null; cidade: string | null; estado: string | null; tempo_preparo: string; tipo_operacao: string };
+export type Loja = {
+  id_loja: number;
+  nome: string;
+  descricao: string | null;
+  cidade: string | null;
+  estado: string | null;
+  tempo_preparo: string | null;
+  caminho_logo: string | null;
+  caminho_capa: string | null;
+};
 export type Area = {
   usuario: {
     nome: string;
