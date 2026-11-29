@@ -467,7 +467,7 @@ api.get('/admin/loja', asyncRoute(async (req, res) => {
   }
   let indicadores = null;
   let pedidos = null;
-  if (co && tem('pedidos', 'id', 'numero_pedido', 'nome_cliente', 'total', 'situacao', 'criado_em')) {
+  if (co && tem('pedidos', 'id_pedido', 'numero_pedido', 'nome_cliente', 'total', 'situacao', 'criado_em')) {
     const [m] = await banco.execute<RowDataPacket[]>(`SELECT
       COUNT(CASE WHEN criado_em >= CURDATE() AND criado_em < CURDATE() + INTERVAL 1 DAY THEN 1 END) AS hoje,
       COUNT(CASE WHEN situacao = 'preparando' THEN 1 END) AS preparando,
@@ -476,8 +476,8 @@ api.get('/admin/loja', asyncRoute(async (req, res) => {
       COALESCE(AVG(CASE WHEN situacao = 'concluido' AND criado_em >= CURDATE() AND criado_em < CURDATE() + INTERVAL 1 DAY THEN total END),0) AS ticket
       FROM pedidos WHERE ${co} = ?`, [loja.id_loja]);
     indicadores = { hoje: Number(m[0].hoje), preparando: Number(m[0].preparando), prontos: Number(m[0].prontos), faturamento: Number(m[0].faturamento), ticket: Number(m[0].ticket) };
-    const itens = tem('itens_pedido', 'pedido_id', 'quantidade') ? '(SELECT COALESCE(SUM(i.quantidade),0) FROM itens_pedido i WHERE i.pedido_id = p.id)' : 'NULL';
-    const [lista] = await banco.execute<RowDataPacket[]>(`SELECT p.id,p.numero_pedido,p.nome_cliente,p.total,p.situacao,p.criado_em,${itens} AS itens FROM pedidos p WHERE p.${co} = ? ORDER BY p.criado_em DESC,p.id DESC LIMIT 100`, [loja.id_loja]);
+    const itens = tem('itens_pedido', 'id_pedido', 'quantidade') ? '(SELECT COALESCE(SUM(i.quantidade),0) FROM itens_pedido i WHERE i.id_pedido = p.id_pedido)' : 'NULL';
+    const [lista] = await banco.execute<RowDataPacket[]>(`SELECT p.id_pedido AS id,p.numero_pedido,p.nome_cliente,p.total,p.situacao,p.criado_em,${itens} AS itens FROM pedidos p WHERE p.${co} = ? ORDER BY p.criado_em DESC,p.id_pedido DESC`, [loja.id_loja]);
     pedidos = lista;
   }
   res.json({ possui_loja: true, loja: { ...loja, ativo: Boolean(loja.ativo) }, catalogo, indicadores, pedidos });
@@ -498,15 +498,20 @@ api.get('/admin/vendas', asyncRoute(async (req, res) => {
   const [cols] = await banco.execute<RowDataPacket[]>("SELECT TABLE_NAME t,COLUMN_NAME c FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('pedidos','itens_pedido')");
   const tem = (t: string, ...cs: string[]) => cs.every(c => cols.some(r => String(r.t).toLowerCase() === t && String(r.c).toLowerCase() === c));
   const chave = tem('pedidos', 'id_loja') ? 'id_loja' : tem('pedidos', 'estabelecimento_id') ? 'estabelecimento_id' : null;
-  if (!chave || !tem('pedidos', 'id', 'situacao', 'criado_em') || !tem('itens_pedido', 'pedido_id', 'nome_produto', 'quantidade')) { res.status(503).json({ erro: 'Banco sem as tabelas ou colunas necessárias: pedidos (id, situacao, criado_em, id_loja ou estabelecimento_id) e itens_pedido (pedido_id, nome_produto, quantidade).' }); return; }
+  if (!chave || !tem('pedidos', 'id_pedido', 'situacao', 'criado_em') || !tem('itens_pedido', 'id_pedido', 'nome_produto', 'quantidade', 'total_item')) { res.status(503).json({ erro: 'Banco sem as tabelas ou colunas necessárias: pedidos (id_pedido, situacao, criado_em, id_loja ou estabelecimento_id) e itens_pedido (id_pedido, nome_produto, quantidade).' }); return; }
   const inicio = periodo === 'dia' ? 'CURDATE()' : periodo === 'semana' ? 'DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY)' : 'DATE_SUB(CURDATE(), INTERVAL (DAYOFMONTH(CURDATE())-1) DAY)';
   const grupo = periodo === 'dia' ? 'HOUR(p.criado_em)' : 'DATEDIFF(DATE(p.criado_em), ' + inicio + ')';
   const [cal] = await banco.execute<RowDataPacket[]>(`SELECT DAY(LAST_DAY(CURDATE())) dias`);
   const n = periodo === 'dia' ? 24 : periodo === 'semana' ? 7 : Number(cal[0].dias);
   const rotulos = Array.from({ length: n }, (_, i) => periodo === 'dia' ? `${String(i).padStart(2, '0')}h` : periodo === 'semana' ? ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'][i] : String(i + 1));
-  const [rows] = await banco.execute<RowDataPacket[]>(`WITH vendas AS (SELECT i.nome_produto nome, ${grupo} faixa, SUM(i.quantidade) qtd FROM itens_pedido i JOIN pedidos p ON p.id=i.pedido_id WHERE p.${chave}=? AND p.situacao='concluido' AND p.criado_em>=${inicio} AND p.criado_em<CURDATE()+INTERVAL 1 DAY GROUP BY i.nome_produto,faixa), top5 AS (SELECT nome,SUM(qtd) total FROM vendas GROUP BY nome ORDER BY total DESC,nome LIMIT 5) SELECT v.* FROM vendas v JOIN top5 t ON t.nome=v.nome ORDER BY t.total DESC,t.nome,v.faixa`, [lojas[0].id_loja]);
-  const series = new Map<string, number[]>(); for (const r of rows) { if (!series.has(r.nome)) series.set(r.nome, Array(n).fill(0)); const i = Number(r.faixa); if (i >= 0 && i < n) series.get(r.nome)![i] = Number(r.qtd); }
-  res.json({ rotulos, series: Array.from(series, ([nome, valores]) => ({ nome, valores })) });
+  const [rows] = await banco.execute<RowDataPacket[]>(`WITH vendas AS (SELECT i.nome_produto nome, ${grupo} faixa, SUM(i.quantidade) qtd, SUM(i.total_item) receita FROM itens_pedido i JOIN pedidos p ON p.id_pedido=i.id_pedido WHERE p.${chave}=? AND p.situacao='concluido' AND p.criado_em>=${inicio} AND p.criado_em<CURDATE()+INTERVAL 1 DAY GROUP BY i.nome_produto,faixa), top5 AS (SELECT nome,SUM(qtd) total FROM vendas GROUP BY nome ORDER BY total DESC,nome LIMIT 5) SELECT v.* FROM vendas v JOIN top5 t ON t.nome=v.nome ORDER BY t.total DESC,t.nome,v.faixa`, [lojas[0].id_loja]);
+  const series = new Map<string, { valores: number[]; receitas: number[] }>();
+  for (const r of rows) {
+    if (!series.has(r.nome)) series.set(r.nome, { valores: Array(n).fill(0), receitas: Array(n).fill(0) });
+    const i = Number(r.faixa);
+    if (i >= 0 && i < n) { const s = series.get(r.nome)!; s.valores[i] = Number(r.qtd); s.receitas[i] = Number(r.receita); }
+  }
+  res.json({ rotulos, series: Array.from(series, ([nome, dados]) => ({ nome, ...dados })) });
 }));
 api.get('/admin/avaliacoes', asyncRoute(async (req, res) => {
   const usuario = await exigirUsuario(req, res); if (!usuario) return;
@@ -526,4 +531,30 @@ api.post('/estabelecimentos', asyncRoute(async (req, res) => {
   res.status(403).json({
     erro: 'O cadastro de novos estabelecimentos está temporariamente indisponível.'
   });
+}));
+// Detalhes e transições de pedidos, restritos ao proprietário.
+api.get('/admin/pedidos/:id', asyncRoute(async (req,res)=>{
+  const u=await exigirUsuario(req,res); if(!u)return;
+  const id=String(req.params.id); if(!/^\d+$/.test(id)){res.status(400).json({erro:'Pedido inválido.'});return;}
+  const [rows]=await banco.execute<RowDataPacket[]>(`SELECT p.* FROM pedidos p JOIN estabelecimentos e ON e.id_loja=p.id_loja WHERE p.id_pedido=? AND e.id_usu=?`,[id,u.id_usu]);
+  if(!rows.length){res.status(404).json({erro:'Pedido não encontrado.'});return;}
+  const [itens]=await banco.execute<RowDataPacket[]>(`SELECT * FROM itens_pedido WHERE id_pedido=? ORDER BY id_item_pedido`,[id]);
+  const [adicionais]=await banco.execute<RowDataPacket[]>(`SELECT a.* FROM adicionais_item_pedido a JOIN itens_pedido i ON i.id_item_pedido=a.id_item_pedido WHERE i.id_pedido=?`,[id]);
+  res.json({pedido:rows[0],itens:itens.map(i=>({...i,adicionais:adicionais.filter(a=>String(a.id_item_pedido)===String(i.id_item_pedido))}))});
+}));
+api.patch('/admin/pedidos/:id/status',asyncRoute(async(req,res)=>{
+  const u=await exigirUsuario(req,res);if(!u)return;
+  const id=String(req.params.id), destino=req.body?.situacao;
+  if(!/^\d+$/.test(id)||typeof destino!=='string'){res.status(400).json({erro:'Dados inválidos.'});return;}
+  const c=await banco.getConnection();
+  try{
+    await c.beginTransaction();
+    const [rows]=await c.execute<RowDataPacket[]>(`SELECT p.situacao,p.modalidade FROM pedidos p JOIN estabelecimentos e ON e.id_loja=p.id_loja WHERE p.id_pedido=? AND e.id_usu=? FOR UPDATE`,[id,u.id_usu]);
+    if(!rows.length){await c.rollback();res.status(404).json({erro:'Pedido não encontrado.'});return;}
+    const p=rows[0]; const proximos:Record<string,string[]>={pendente:['confirmado','cancelado'],confirmado:['preparando','cancelado'],preparando:['pronto','cancelado'],pronto:['concluido','cancelado']};
+    if(req.body?.anterior!==p.situacao||!proximos[p.situacao]?.includes(destino)||((destino==='pronto'||destino==='cancelado')&&req.body?.confirmado!==true)){await c.rollback();res.status(409).json({erro:'Transição inválida ou pedido atualizado. Reabra o pedido.'});return;}
+    await c.execute('UPDATE pedidos SET situacao=? WHERE id_pedido=?',[destino,id]);
+    await c.execute('INSERT INTO historico_situacoes_pedido (id_pedido,id_usu,situacao_anterior,situacao_nova) VALUES (?,?,?,?)',[id,u.id_usu,p.situacao,destino]);
+    await c.commit();res.json({situacao:destino});
+  }catch(e){await c.rollback();throw e;}finally{c.release();}
 }));

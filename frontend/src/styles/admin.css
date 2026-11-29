@@ -1430,3 +1430,151 @@
     padding: 14px 0;
     border-bottom: 1px solid #eadbd8;
 }
+
+.pm-admin-chart-scroll {
+    position: relative;
+}
+
+.pm-admin-tooltip {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    z-index: 2;
+    background: #fff;
+    border: 1px solid #eadbd8;
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 4px 16px #341d1820;
+    pointer-events: none;
+    max-width: 85%;
+    font-size: 12px;
+}
+
+.pm-admin-tooltip div {
+    margin-top: 6px;
+}
+
+.pm-admin-tooltip small {
+    display: block;
+    color: #78504b;
+}
+
+.pm-admin-pedidos-grupos {
+    display: grid;
+    gap: 20px;
+}
+
+.pm-admin-pedidos-andamento {
+    border-top: 4px solid #b90009;
+}
+
+.pm-admin-pedidos-grupos td {
+    padding: 14px 10px;
+    border-bottom: 1px solid #f3e4e1;
+}
+
+.pm-admin-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: #fff0e9;
+    white-space: nowrap;
+}
+
+.pm-admin-status.status-concluido,
+.pm-admin-status.status-pronto {
+    background: #e8f5eb;
+    color: #216d40;
+}
+
+.pm-admin-status.status-cancelado {
+    background: #ffe0e1;
+    color: #a50009;
+}
+
+.pm-pedido-cartao {
+    border: 1px solid #eadbd8;
+    border-radius: 12px;
+    margin: 12px 0;
+    overflow: hidden;
+    background: #fff
+}
+
+.pm-pedido-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: #fff8f7;
+    padding: 16px;
+    color: inherit;
+    flex-wrap: wrap
+}
+
+.pm-pedido-cabecalho>span:first-child {
+    flex: 1;
+    min-width: 150px
+}
+
+.pm-pedido-cabecalho small,
+.pm-pedido-item small {
+    display: block;
+    margin-top: 5px;
+    color: #816764
+}
+
+.pm-pedido-detalhes {
+    padding: 20px;
+    border-top: 1px solid #eadbd8
+}
+
+.pm-pedido-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    font-size: 13px;
+    padding: 12px 0
+}
+
+.pm-pedido-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eadbd8
+}
+
+.pm-pedido-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px
+}
+
+.pm-pedido-acoes button {
+    border: 0;
+    border-radius: 9px;
+    background: #b90009;
+    color: white;
+    padding: 12px 16px;
+    font-weight: 600
+}
+
+.pm-pedido-acoes button+button {
+    background: #ffe8e6;
+    color: #702d2a
+}
+
+.pm-pedido-acoes button:disabled {
+    opacity: .5;
+    cursor: not-allowed
+}
+
+.pm-pedido-confirmacao {
+    padding: 16px;
+    background: #fff0ef;
+    border-radius: 10px;
+    margin-top: 16px
+}

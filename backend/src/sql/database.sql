@@ -396,7 +396,29 @@ CREATE TABLE historico_situacoes_pedido (
         ON DELETE SET NULL
 );
 
+CREATE TABLE IF NOT EXISTS avaliacoes (
+    id_avaliacao BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_loja BIGINT UNSIGNED NOT NULL,
+    id_usu BIGINT UNSIGNED NOT NULL,
+    id_pedido BIGINT UNSIGNED NOT NULL,
+    nota TINYINT UNSIGNED NOT NULL,
+    classificacao ENUM('positiva', 'negativa') NOT NULL,
+    comentario TEXT NULL,
+    resposta TEXT NULL,
+    respondido_em DATETIME NULL,
+    criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
+    CHECK (nota BETWEEN 1 AND 5),
+
+    UNIQUE KEY uq_avaliacao_pedido (id_pedido),
+    INDEX idx_avaliacoes_loja (id_loja),
+
+    FOREIGN KEY (id_pedido, id_loja)
+        REFERENCES pedidos(id_pedido, id_loja),
+
+    FOREIGN KEY (id_usu)
+        REFERENCES usuarios(id_usu)
+);
 
 /* ================== Não testado e não Implementado ainda ==================*/
 
@@ -415,26 +437,3 @@ CREATE TABLE recuperacao_senha (
 );
 
 
-
-
-CREATE TABLE entregas (
- id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
- pedido_id BIGINT UNSIGNED NOT NULL UNIQUE,
- endereco_cliente_id BIGINT UNSIGNED NULL,
- destinatario VARCHAR(120) NOT NULL,
- rua VARCHAR(160) NOT NULL,
- numero VARCHAR(20),
- complemento VARCHAR(100),
- bairro VARCHAR(100),
- cidade VARCHAR(100) NOT NULL,
- estado CHAR(2) NOT NULL,
- cep VARCHAR(10),
- taxa DECIMAL(10,2) NOT NULL DEFAULT 0,
- situacao ENUM('aguardando','em_rota','entregue','cancelada') NOT NULL DEFAULT 'aguardando',
- saiu_em DATETIME NULL,
- entregue_em DATETIME NULL,
- criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
- CHECK (taxa >= 0),
- FOREIGN KEY (pedido_id) REFERENCES pedidos(id),
- FOREIGN KEY (endereco_cliente_id) REFERENCES enderecos_clientes(id) ON DELETE SET NULL
-)B;
