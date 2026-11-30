@@ -15,7 +15,6 @@ CREATE TABLE usuarios (
  atualizado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
-
 CREATE TABLE estabelecimentos (
     id_loja BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     id_usu BIGINT UNSIGNED NOT NULL,
@@ -44,6 +43,7 @@ CREATE TABLE estabelecimentos (
     delivery_proprio BOOLEAN NOT NULL DEFAULT FALSE,
 
     abertura_automatica BOOLEAN NOT NULL DEFAULT FALSE,
+    manual_ate DATETIME NULL DEFAULT NULL,
 
     tempo_preparo VARCHAR(50) NOT NULL DEFAULT '20 - 30 minutos',
 
@@ -205,36 +205,6 @@ CREATE TABLE formas_pagamento (
         ON DELETE CASCADE
 );
 
-CREATE TABLE pagamentos (
-    id_pagamento BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    id_pedido BIGINT UNSIGNED NOT NULL,
-    id_forma_pagamento BIGINT UNSIGNED NULL,
-
-    valor DECIMAL(10,2) NOT NULL,
-
-    situacao ENUM(
-        'pendente',
-        'aprovado',
-        'recusado',
-        'cancelado',
-        'estornado'
-    ) NOT NULL DEFAULT 'pendente',
-
-    referencia_transacao VARCHAR(190),
-    pago_em DATETIME NULL,
-
-    criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    FOREIGN KEY (id_pedido)
-        REFERENCES pedidos(id_pedido),
-
-    FOREIGN KEY (id_forma_pagamento)
-        REFERENCES formas_pagamento(id_forma_pagamento)
-        ON DELETE SET NULL
-);
-
-
-
 CREATE TABLE pedidos (
     id_pedido BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     id_loja BIGINT UNSIGNED NOT NULL,
@@ -305,6 +275,34 @@ CREATE TABLE pedidos (
         ON DELETE SET NULL
 );
 
+
+CREATE TABLE pagamentos (
+    id_pagamento BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_pedido BIGINT UNSIGNED NOT NULL,
+    id_forma_pagamento BIGINT UNSIGNED NULL,
+
+    valor DECIMAL(10,2) NOT NULL,
+
+    situacao ENUM(
+        'pendente',
+        'aprovado',
+        'recusado',
+        'cancelado',
+        'estornado'
+    ) NOT NULL DEFAULT 'pendente',
+
+    referencia_transacao VARCHAR(190),
+    pago_em DATETIME NULL,
+
+    criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (id_pedido)
+        REFERENCES pedidos(id_pedido),
+
+    FOREIGN KEY (id_forma_pagamento)
+        REFERENCES formas_pagamento(id_forma_pagamento)
+        ON DELETE SET NULL
+);
 
 
 
@@ -420,13 +418,41 @@ CREATE TABLE IF NOT EXISTS avaliacoes (
         REFERENCES usuarios(id_usu)
 );
 
+
+CREATE TABLE horarios_funcionamento (
+    id_horario BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_loja BIGINT UNSIGNED NOT NULL,
+    dia_semana TINYINT UNSIGNED NOT NULL,
+    aberto BOOLEAN NOT NULL DEFAULT TRUE,
+    horario_abertura TIME NULL,
+    horario_fechamento TIME NULL,
+
+    CHECK (dia_semana BETWEEN 0 AND 6),
+
+    UNIQUE KEY uq_horario_loja_dia (id_loja, dia_semana),
+
+    FOREIGN KEY (id_loja)
+        REFERENCES estabelecimentos(id_loja)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE imagens_estabelecimentos (
+ id_imagem CHAR(48) PRIMARY KEY,
+ id_loja BIGINT UNSIGNED NOT NULL,
+ tipo ENUM('logo','capa') NOT NULL,
+ mime ENUM('image/png','image/jpeg','image/webp') NOT NULL,
+ conteudo MEDIUMBLOB NOT NULL,
+ criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (id_loja) REFERENCES estabelecimentos(id_loja) ON DELETE CASCADE
+);
+
 /* ================== Não testado e não Implementado ainda ==================*/
 
 
 
 CREATE TABLE recuperacao_senha (
     id_recu int(11) NOT NULL AUTO_INCREMENT,
-    id_usu int(11) NOT NULL,
+    id_usu BIGINT UNSIGNED NOT NULL,
     codigo varchar(10) NOT NULL,
     expira_em datetime NOT NULL,
     usado tinyint(4) DEFAULT 0,

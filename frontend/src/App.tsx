@@ -122,16 +122,15 @@ export default function App() {
 
   /* ABRIR MINHA ÁREA */
   async function abrirArea() {
-    if (logged) {
-      setPagina('area');
-      return;
-    }
-
     try {
       await atualizarArea();
 
       setPagina('area');
     } catch {
+      if (logged) {
+        notify('error', 'Erro', 'Não foi possível atualizar os dados da conta.');
+        return;
+      }
       setArea(null);
       setAuth('entrar');
     }

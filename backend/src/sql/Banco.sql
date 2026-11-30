@@ -5,7 +5,7 @@ INSERT INTO usuarios (
     id_usu, nome, email, telefone,
     senha_hash, google_id, foto, ativo
 ) VALUES
-(1, 'Victor Hernandez', 'victornado21@gmail.com', '19999999999', NULL, "115528633015441074988", 'usuarios/victor.png', TRUE),
+(1, 'Victor Hernandez', 'victornado21@gmail.com', '19999999999', NULL, '115528633015441074988', 'usuarios/victor.png', TRUE),
 (2, 'Gabriel Oliveira', 'gabriel@example.com', '19000000001', NULL, NULL, NULL, TRUE),
 (3, 'Mariana Santos', 'mariana@example.com', '19000000002', NULL, NULL, NULL, TRUE),
 (4, 'Lucas Ferreira', 'lucas@example.com', '19000000003', NULL, NULL, NULL, TRUE),
@@ -41,6 +41,7 @@ INSERT INTO estabelecimentos (
     pedidos_agendados,
     delivery_proprio,
     abertura_automatica,
+    manual_ate,
     tempo_preparo,
     exigir_pedido_minimo,
     valor_pedido_minimo,
@@ -68,7 +69,8 @@ INSERT INTO estabelecimentos (
     TRUE,
     FALSE,
     FALSE,
-    FALSE,
+    TRUE,
+    NULL,
     '30 - 50 minutos',
     TRUE,
     25.00,
@@ -896,41 +898,68 @@ INSERT INTO historico_situacoes_pedido (id_historico,id_pedido,id_usu,situacao_a
 
 
 
-INSERT INTO avaliacoes (id_loja,id_usu,id_pedido,nota,comentario,criado_em) VALUES
-(1, 8, 2, 5, 'Massa crocante e recheio generoso.', DATE_SUB(NOW(), INTERVAL 156 MINUTE)),
-(1, 8, 3, 5, 'Retirada muito organizada.', DATE_SUB(NOW(), INTERVAL 180 MINUTE)),
-(1, 10, 4, 4, 'Gostei bastante, mas faltou molho.', DATE_SUB(NOW(), INTERVAL 3467 MINUTE)),
-(1, 5, 7, 2, 'Chegou ao balcão frio.', DATE_SUB(NOW(), INTERVAL 18044 MINUTE)),
-(1, 10, 8, 5, 'Melhor pastel que comi este mês.', DATE_SUB(NOW(), INTERVAL 9434 MINUTE)),
-(1, 7, 9, 5, 'Atendimento simpático.', DATE_SUB(NOW(), INTERVAL 24563 MINUTE)),
-(1, 11, 11, 3, 'Demorou mais do que esperava.', DATE_SUB(NOW(), INTERVAL 3564 MINUTE)),
-(1, 11, 12, 5, 'Tudo bem embalado.', DATE_SUB(NOW(), INTERVAL 6324 MINUTE)),
-(1, 4, 14, 3, 'Recheio pouco temperado.', DATE_SUB(NOW(), INTERVAL 12217 MINUTE)),
-(1, 11, 16, 5, 'Excelente custo-benefício.', DATE_SUB(NOW(), INTERVAL 131 MINUTE)),
-(1, 4, 18, 5, 'Pedido correto e quentinho.', DATE_SUB(NOW(), INTERVAL 4446 MINUTE)),
-(1, 4, 19, 3, 'A massa estava um pouco oleosa.', DATE_SUB(NOW(), INTERVAL 2179 MINUTE)),
-(1, 9, 21, 5, 'Voltarei com a família.', DATE_SUB(NOW(), INTERVAL 3617 MINUTE)),
-(1, 3, 22, 5, 'Porção muito bem servida.', DATE_SUB(NOW(), INTERVAL 9246 MINUTE)),
-(1, 8, 23, 3, 'Esperava mais recheio.', DATE_SUB(NOW(), INTERVAL 2277 MINUTE)),
-(1, 6, 25, 5, 'Muito rápido e saboroso.', DATE_SUB(NOW(), INTERVAL 69221 MINUTE)),
-(1, 11, 27, 4, 'Gostei da variedade.', DATE_SUB(NOW(), INTERVAL 83 MINUTE)),
-(1, 11, 29, 5, 'O pedido ficou pronto antes do previsto.', DATE_SUB(NOW(), INTERVAL 80 MINUTE)),
-(1, 2, 30, 2, 'Faltou um adicional solicitado.', DATE_SUB(NOW(), INTERVAL 33552 MINUTE)),
-(1, 11, 31, 3, 'Comida boa, atendimento regular.', DATE_SUB(NOW(), INTERVAL 1726 MINUTE)),
-(1, 8, 32, 5, 'Muito capricho na embalagem.', DATE_SUB(NOW(), INTERVAL 172 MINUTE)),
-(1, 5, 33, 5, 'Pastel sequinho, recomendo.', DATE_SUB(NOW(), INTERVAL 12319 MINUTE)),
-(1, 10, 34, 5, 'O sabor estava ótimo.', DATE_SUB(NOW(), INTERVAL 33773 MINUTE)),
-(1, 8, 36, 3, 'Tive de esperar no balcão.', DATE_SUB(NOW(), INTERVAL 65 MINUTE)),
-(1, 7, 38, 5, 'Ótima experiência de retirada.', DATE_SUB(NOW(), INTERVAL 5222 MINUTE)),
-(1, 6, 39, 2, 'Não gostei da textura da massa.', DATE_SUB(NOW(), INTERVAL 1581 MINUTE)),
-(1, 8, 40, 5, 'Ingredientes frescos.', DATE_SUB(NOW(), INTERVAL 33 MINUTE)),
-(1, 10, 41, 5, 'Tudo conforme solicitado.', DATE_SUB(NOW(), INTERVAL 24737 MINUTE)),
-(1, 11, 42, 4, 'Preço justo pela quantidade.', DATE_SUB(NOW(), INTERVAL 137 MINUTE)),
-(1, 11, 43, 3, 'Atendimento poderia melhorar.', DATE_SUB(NOW(), INTERVAL 22 MINUTE)),
-(1, 5, 45, 5, 'Excelente, pedirei novamente.', DATE_SUB(NOW(), INTERVAL 1739 MINUTE)),
-(1, 11, 46, 4, 'Gostei, mas estava morno.', DATE_SUB(NOW(), INTERVAL 114 MINUTE)),
-(1, 6, 48, 5, 'Pedido impecável.', DATE_SUB(NOW(), INTERVAL 179 MINUTE)),
-(1, 11, 50, 4, 'Boa opção para o lanche.', DATE_SUB(NOW(), INTERVAL 8001 MINUTE)),
-(1, 8, 51, 1, 'Não voltaria, pedido muito atrasado.', DATE_SUB(NOW(), INTERVAL 7396 MINUTE));
+INSERT INTO avaliacoes (id_loja,id_usu,id_pedido,nota,classificacao,comentario,criado_em) VALUES
+(1, 8, 2, 5, 'positiva', 'Massa crocante e recheio generoso.', DATE_SUB(NOW(), INTERVAL 156 MINUTE)),
+(1, 8, 3, 5, 'positiva', 'Retirada muito organizada.', DATE_SUB(NOW(), INTERVAL 180 MINUTE)),
+(1, 10, 4, 4, 'positiva', 'Gostei bastante, mas faltou molho.', DATE_SUB(NOW(), INTERVAL 3467 MINUTE)),
+(1, 5, 7, 2, 'negativa', 'Chegou ao balcão frio.', DATE_SUB(NOW(), INTERVAL 18044 MINUTE)),
+(1, 10, 8, 5, 'positiva', 'Melhor pastel que comi este mês.', DATE_SUB(NOW(), INTERVAL 9434 MINUTE)),
+(1, 7, 9, 5, 'positiva', 'Atendimento simpático.', DATE_SUB(NOW(), INTERVAL 24563 MINUTE)),
+(1, 11, 11, 3, 'negativa', 'Demorou mais do que esperava.', DATE_SUB(NOW(), INTERVAL 3564 MINUTE)),
+(1, 11, 12, 5, 'positiva', 'Tudo bem embalado.', DATE_SUB(NOW(), INTERVAL 6324 MINUTE)),
+(1, 4, 14, 3, 'negativa', 'Recheio pouco temperado.', DATE_SUB(NOW(), INTERVAL 12217 MINUTE)),
+(1, 11, 16, 5, 'positiva', 'Excelente custo-benefício.', DATE_SUB(NOW(), INTERVAL 131 MINUTE)),
+(1, 4, 18, 5, 'positiva', 'Pedido correto e quentinho.', DATE_SUB(NOW(), INTERVAL 4446 MINUTE)),
+(1, 4, 19, 3, 'negativa', 'A massa estava um pouco oleosa.', DATE_SUB(NOW(), INTERVAL 2179 MINUTE)),
+(1, 9, 21, 5, 'positiva', 'Voltarei com a família.', DATE_SUB(NOW(), INTERVAL 3617 MINUTE)),
+(1, 3, 22, 5, 'positiva', 'Porção muito bem servida.', DATE_SUB(NOW(), INTERVAL 9246 MINUTE)),
+(1, 8, 23, 3, 'negativa', 'Esperava mais recheio.', DATE_SUB(NOW(), INTERVAL 2277 MINUTE)),
+(1, 6, 25, 5, 'positiva', 'Muito rápido e saboroso.', DATE_SUB(NOW(), INTERVAL 69221 MINUTE)),
+(1, 11, 27, 4, 'positiva', 'Gostei da variedade.', DATE_SUB(NOW(), INTERVAL 83 MINUTE)),
+(1, 11, 29, 5, 'positiva', 'O pedido ficou pronto antes do previsto.', DATE_SUB(NOW(), INTERVAL 80 MINUTE)),
+(1, 2, 30, 2, 'negativa', 'Faltou um adicional solicitado.', DATE_SUB(NOW(), INTERVAL 33552 MINUTE)),
+(1, 11, 31, 3, 'positiva', 'Comida boa, atendimento regular.', DATE_SUB(NOW(), INTERVAL 1726 MINUTE)),
+(1, 8, 32, 5, 'positiva', 'Muito capricho na embalagem.', DATE_SUB(NOW(), INTERVAL 172 MINUTE)),
+(1, 5, 33, 5, 'positiva', 'Pastel sequinho, recomendo.', DATE_SUB(NOW(), INTERVAL 12319 MINUTE)),
+(1, 10, 34, 5, 'positiva', 'O sabor estava ótimo.', DATE_SUB(NOW(), INTERVAL 33773 MINUTE)),
+(1, 8, 36, 3, 'negativa', 'Tive de esperar no balcão.', DATE_SUB(NOW(), INTERVAL 65 MINUTE)),
+(1, 7, 38, 5, 'positiva', 'Ótima experiência de retirada.', DATE_SUB(NOW(), INTERVAL 5222 MINUTE)),
+(1, 6, 39, 2, 'negativa', 'Não gostei da textura da massa.', DATE_SUB(NOW(), INTERVAL 1581 MINUTE)),
+(1, 8, 40, 5, 'positiva', 'Ingredientes frescos.', DATE_SUB(NOW(), INTERVAL 33 MINUTE)),
+(1, 10, 41, 5, 'positiva', 'Tudo conforme solicitado.', DATE_SUB(NOW(), INTERVAL 24737 MINUTE)),
+(1, 11, 42, 4, 'positiva', 'Preço justo pela quantidade.', DATE_SUB(NOW(), INTERVAL 137 MINUTE)),
+(1, 11, 43, 3, 'negativa', 'Atendimento poderia melhorar.', DATE_SUB(NOW(), INTERVAL 22 MINUTE)),
+(1, 5, 45, 5, 'positiva', 'Excelente, pedirei novamente.', DATE_SUB(NOW(), INTERVAL 1739 MINUTE)),
+(1, 11, 46, 4, 'positiva', 'Gostei, mas estava morno.', DATE_SUB(NOW(), INTERVAL 114 MINUTE)),
+(1, 6, 48, 5, 'positiva', 'Pedido impecável.', DATE_SUB(NOW(), INTERVAL 179 MINUTE)),
+(1, 11, 50, 4, 'positiva', 'Boa opção para o lanche.', DATE_SUB(NOW(), INTERVAL 8001 MINUTE)),
+(1, 8, 51, 1, 'negativa', 'Não voltaria, pedido muito atrasado.', DATE_SUB(NOW(), INTERVAL 7396 MINUTE));
+
+
+INSERT INTO horarios_funcionamento (
+    id_loja,
+    dia_semana,
+    aberto,
+    horario_abertura,
+    horario_fechamento
+) VALUES
+    (1, 0, TRUE,  '18:00:00', '22:00:00'),
+    (1, 1, FALSE, NULL,       NULL),
+    (1, 2, TRUE,  '18:00:00', '22:00:00'),
+    (1, 3, TRUE,  '18:00:00', '22:00:00'),
+    (1, 4, TRUE,  '18:00:00', '22:00:00'),
+    (1, 5, TRUE,  '18:00:00', '23:00:00'),
+    (1, 6, TRUE,  '18:00:00', '23:00:00');
+
+-- Sincroniza o estado inicial da loja com o horário de Brasília.
+SET @agora_brasilia = UTC_TIMESTAMP() - INTERVAL 3 HOUR;
+UPDATE estabelecimentos e
+LEFT JOIN horarios_funcionamento h
+    ON h.id_loja = e.id_loja
+    AND h.dia_semana = DAYOFWEEK(@agora_brasilia) - 1
+SET e.ativo = IF(h.aberto = TRUE
+    AND h.horario_abertura <= TIME(@agora_brasilia)
+    AND h.horario_fechamento > TIME(@agora_brasilia), TRUE, FALSE)
+WHERE e.id_loja = 1 AND e.abertura_automatica = TRUE;
 
 COMMIT;
