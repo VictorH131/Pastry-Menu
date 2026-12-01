@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { setPageTitle } from './utils/TituloPagina';
+
 import Header from './components/HeaderCliente';
 import Footer from './components/FooterCliente';
 import Home from './pages/Home';
@@ -34,6 +36,18 @@ export default function App() {
   const [pagina, setPagina] = useState<Pagina>('inicio');
   const [telaArea, setTelaArea] = useState<'home'|'help'>('home');
   const [carregando, setCarregando] = useState(true);
+
+  /* TÍTULO DA ABA */
+  useEffect(() => {
+    const titulos: Record<Pagina, string> = {
+      inicio: 'Início',
+      catalogo: 'Cardápio',
+      pedidos: 'Meus Pedidos',
+      area: 'Minha Página',
+      admin: 'Administração',
+    };
+    setPageTitle(titulos[pagina]);
+  }, [pagina]);
 
   /* CARRINHO */
   const [cartItems, setCartItems] = useState<ItemSacola[]>([]);
