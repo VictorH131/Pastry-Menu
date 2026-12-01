@@ -76,12 +76,6 @@ ALTER TABLE estabelecimentos
 
 ALTER TABLE estabelecimentos ADD COLUMN divulgacao JSON NULL;
 
-ALTER TABLE pedidos
- ADD COLUMN pagamento_momento ENUM('retirada','online') NOT NULL DEFAULT 'retirada',
- ADD COLUMN checkout_chave CHAR(36) NULL,
- ADD COLUMN checkout_hash CHAR(64) NULL,
- ADD COLUMN id_cupom_checkout BIGINT UNSIGNED NULL,
- ADD UNIQUE KEY uq_checkout_usuario (id_usu, checkout_chave);
 
 CREATE TABLE cupons (
  id_cupom BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -303,6 +297,11 @@ CREATE TABLE pedidos (
     atualizado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
 
+    pagamento_momento ENUM('retirada','online') NOT NULL DEFAULT 'retirada',
+    checkout_chave CHAR(36) NULL,
+    checkout_hash CHAR(64) NULL,
+    id_cupom_checkout BIGINT UNSIGNED NULL,
+    UNIQUE KEY uq_checkout_usuario (id_usu,checkout_chave),
     UNIQUE KEY uq_numero_pedido (id_loja, numero_pedido),
     UNIQUE KEY uq_pedido_estabelecimento (id_pedido, id_loja),
 

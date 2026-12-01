@@ -1987,3 +1987,68 @@ main.pc-catalogo.pc-ref{width:100%;max-width:none;margin:0;padding:0;background:
 @media(max-width:1150px){.pp-v3 .pp-layout{grid-template-columns:minmax(0,1fr) minmax(230px,27%);gap:16px}}
 @media(max-width:900px){.pp-v3 .pp-layout{grid-template-columns:1fr}}
 @media(max-width:580px){.pp-v3 .pp-side button,.pp-v3 .pp-side a{min-height:44px}}
+
+/* Checkout em página própria */
+main.pm-checkout{max-width:none;width:100%;margin:0;padding:32px 24px 64px;background:#faf7f4;color:#341d18;min-height:65vh}
+.sc-checkout-page{max-width:1100px;margin:auto}
+.sc-checkout-panel{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:22px;align-items:start}
+.sc-checkout-panel>.sc-top{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:20px 24px;background:#fff3d9;border:1px solid #eadcc8;border-radius:14px}
+.sc-checkout-panel .sc-close{width:auto;height:auto;padding:10px 15px;font-size:13px;border:1px solid #e3d2c2;background:white}
+.sc-checkout-panel>.sc-body{overflow:visible;padding:0;display:grid;gap:14px}
+.sc-checkout-panel .sc-section{padding:20px;background:white;border:1px solid #e9dfd8;border-radius:12px}
+.sc-checkout-panel .sc-section h3{font-size:17px;margin-bottom:12px}
+.sc-checkout-panel .sc-section p{font-size:14px}
+.sc-checkout-panel>.sc-footer{position:sticky;top:20px;border:1px solid #e4d4ca;border-radius:12px;padding:22px;background:#fff;box-shadow:0 4px 16px #341d180b}
+.sc-checkout-panel .sc-footer .sc-line{margin:12px 0}
+.sc-checkout-panel .sc-footer .sc-total{border-top:1px solid #eadfd8;padding-top:16px}
+.sc-checkout-panel .sc-buttons{flex-wrap:wrap;margin-top:14px}
+.sc-checkout-panel .sc-primary:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:760px){main.pm-checkout{padding:18px 12px 40px}.sc-checkout-panel{grid-template-columns:1fr;gap:14px}.sc-checkout-panel>.sc-footer{position:static}.sc-checkout-panel>.sc-top{padding:15px}.sc-checkout-panel .sc-section{padding:15px}}
+
+/* Checkout — retirada e pagamento */
+.sc-checkout-panel .sc-close{border-radius:9px;min-height:40px;font-weight:650;white-space:nowrap;color:#55382c}
+.sc-checkout-panel .sc-options h3{margin:0 0 5px;font-size:19px}
+.sc-checkout-panel .sc-options>p{margin:0 0 14px;color:#796b63;line-height:1.5}
+.sc-checkout-panel .sc-choice{display:flex;align-items:center;gap:12px;padding:13px 14px;margin:8px 0;border:1px solid #e4d9d1;border-radius:10px;background:#fff;text-transform:none;cursor:pointer;min-height:54px}
+.sc-checkout-panel .sc-choice:has(input:checked){border-color:#b90009;background:#fff4f3;box-shadow:0 0 0 1px #b90009}
+.sc-checkout-panel .sc-choice:has(input:disabled){opacity:.65;cursor:not-allowed;box-shadow:none;border-color:#e4d9d1;background:#f7f6f4}
+.sc-checkout-panel .sc-choice input{width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:#b90009}
+.sc-checkout-panel .sc-choice span{display:grid;gap:4px;min-width:0}
+.sc-checkout-panel .sc-choice b{font-size:14px}
+.sc-checkout-panel .sc-choice small{font-size:12px;color:#796b63;font-weight:400}
+.sc-checkout-panel .sc-notice{padding:11px 13px;border-radius:8px;background:#fff4d9;color:#80531d;font-size:13px;margin:0 0 12px;line-height:1.5}
+.sc-checkout-panel .sc-schedule{margin-top:14px;text-transform:none;font-size:13px;gap:8px}
+.sc-checkout-panel .sc-schedule input{min-height:44px;border:1px solid #dfd2c9;border-radius:8px}
+.sc-checkout-panel .sc-methods{border:0;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.sc-checkout-panel .sc-methods legend{font-size:14px;font-weight:700;margin-bottom:6px}
+.sc-checkout-panel .sc-methods .sc-choice{margin:0;min-height:48px;padding:10px}
+.sc-checkout-panel .sc-footer .sc-foot-note{display:block;text-align:center;font-size:12px;line-height:1.5;margin-top:12px;color:#796b63}
+@media(max-width:480px){.sc-checkout-panel .sc-methods{grid-template-columns:1fr}.sc-checkout-panel .sc-close{padding:8px 10px}}
+
+/* Checkout — retirada compacta */
+.sc-checkout-panel .sc-pickup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sc-checkout-panel .sc-pickup-grid .sc-choice{margin:0;min-height:76px;padding:12px;align-items:center}
+.sc-checkout-panel .sc-pickup .sc-notice{display:grid;gap:3px;border-left:3px solid #d99b35;background:#fff8e9;padding:10px 13px}
+.sc-checkout-panel .sc-pickup .sc-notice span{font-size:12px}
+.sc-checkout-panel .sc-pickup .sc-schedule{display:grid;gap:12px;background:#faf7f4;border:1px solid #e9dfd8;border-radius:10px;padding:14px;margin-top:12px}
+.sc-checkout-panel .sc-schedule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sc-checkout-panel .sc-schedule-grid label{font-size:12px;font-weight:600;text-transform:none;min-width:0}
+.sc-checkout-panel .sc-schedule-grid input{background:white;font-weight:500;min-width:0;width:100%}
+.sc-checkout-panel .sc-schedule>small{font-size:12px;font-weight:400;color:#796b63;line-height:1.5}
+@media(max-width:520px){.sc-checkout-panel .sc-pickup-grid{grid-template-columns:1fr}.sc-checkout-panel .sc-pickup-grid .sc-choice{min-height:60px}.sc-checkout-panel .sc-schedule-grid{gap:8px}}
+
+/* Calendário de retirada — horários reais da loja */
+.sc-checkout-panel .sc-agenda-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}
+.sc-checkout-panel .sc-calendar,.sc-checkout-panel .sc-agenda-times{background:white;border:1px solid #e9dfd8;border-radius:10px;padding:12px;min-width:0}
+.sc-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}.sc-calendar-head b{font-size:13px;text-transform:capitalize;text-align:center}.sc-calendar-head button{padding:0;width:30px;height:30px;font-size:22px;line-height:1;color:#b90009;border-color:#eadbd3}
+.sc-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.sc-calendar-days>span{font-size:10px;color:#89766c;padding:4px 0}.sc-calendar-days button{padding:0;min-width:0;min-height:30px;border:1px solid transparent;background:#fff5e6;font-size:12px;color:#543226;border-radius:6px}.sc-calendar-days button:disabled{background:#f6f4f2;color:#a89b94;text-decoration:line-through;cursor:not-allowed}.sc-calendar-head button:disabled{opacity:.35;cursor:not-allowed}.sc-calendar-days button[aria-pressed=true],.sc-time-grid button[aria-pressed=true]{background:#b90009;color:white;border-color:#b90009;font-weight:700}.sc-calendar-legend{display:block;margin-top:10px;font-size:11px;color:#89766c;line-height:1.4}.sc-agenda-times{display:grid;gap:8px}.sc-agenda-times>small{font-size:12px;color:#796b63}.sc-time-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:220px;overflow-y:auto}.sc-time-grid button{padding:8px 2px;font-size:12px;border:1px solid #e5d5ca;border-radius:7px;background:#fffaf3;color:#543226}.sc-time-grid button:disabled{opacity:.5;cursor:not-allowed}.sc-calendar button:focus-visible,.sc-time-grid button:focus-visible{outline:2px solid #b90009;outline-offset:2px}
+@media(max-width:1050px){.sc-checkout-panel .sc-agenda-layout{grid-template-columns:1fr}.sc-time-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Checkout — cupom e resumo na lateral */
+.sc-checkout-panel .sc-aside-details{display:grid;gap:14px;margin-bottom:16px}
+.sc-checkout-panel .sc-aside-details .sc-section{padding:0 0 14px;border:0;border-bottom:1px solid #eadfd8;border-radius:0;background:transparent;min-width:0}
+.sc-checkout-panel .sc-aside-details h3{font-size:15px;margin:0 0 10px}
+.sc-checkout-panel .sc-aside-details input{font-size:13px;min-height:40px;border-color:#e4d4ca;border-radius:8px}
+.sc-checkout-panel .sc-aside-details .sc-line{font-size:13px;gap:10px;margin:8px 0}
+.sc-checkout-panel .sc-aside-details .sc-line span{min-width:0;overflow-wrap:anywhere}
+.sc-checkout-panel .sc-aside-details .sc-line b{white-space:nowrap}

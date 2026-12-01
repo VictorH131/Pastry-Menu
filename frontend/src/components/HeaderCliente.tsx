@@ -1,4 +1,5 @@
-import {moeda,type ItemSacola} from '../pages/Catalogo';
+import {type ItemSacola} from '../pages/Catalogo';
+import Carrinho from './Carrinho';
 import NavegacaoCliente from './NavegacaoCliente';
 
 import { useEffect, useRef, useState } from 'react';
@@ -25,7 +26,11 @@ type Props = {
   usuario?: UsuarioHeader | null;
   cartCount?: number;
   cartItems: ItemSacola[];
-  onRemoverItem:(i:number)=>void;
+  onRemoverItem:(i:string)=>void;
+  onEditarItem:(item:ItemSacola)=>void;
+  onFinalizar:(id:number,chaves:string[])=>void;
+  idUsuario?:number;
+  onCheckout:(id:number)=>void;
   goAuth: (v: AuthView) => void;
   unavailable: (v: string) => void;
   notify: (
@@ -46,7 +51,7 @@ export default function Header({
   logged,
   usuario,
   cartCount = 0,
-  cartItems,onRemoverItem,
+  cartItems,onRemoverItem,onEditarItem,onFinalizar,idUsuario,onCheckout,
   goAuth,
   onHome, pagina, onCatalogo, onPedidos,
   onArea,
@@ -333,91 +338,7 @@ export default function Header({
         </div>
       </header>
 
-      {/* PAINEL DO CARRINHO */}
-      {carrinhoAberto && (
-        <div
-          className="pm-sacola-overlay"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) {
-              setCarrinhoAberto(false);
-            }
-          }}
-        >
-          <aside
-            className="pm-sacola-painel"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Sua Sacola"
-          >
-            {/* CABEÇALHO */}
-            <div className="pm-sacola-topo">
-              <div className="pm-sacola-titulo">
-                <span className="pm-sacola-icone">
-                  <img src={cartIcon} alt="" />
-                </span>
-
-                <h2>Sua Sacola</h2>
-              </div>
-
-              <div className="pm-sacola-topo-direita">
-                <span className="pm-sacola-contador">
-                  {cartCount}{' '}
-                  {cartCount === 1 ? 'item' : 'itens'}
-                </span>
-
-                <button
-                  type="button"
-                  className="pm-sacola-fechar"
-                  onClick={() => setCarrinhoAberto(false)}
-                  aria-label="Fechar carrinho"
-                >
-                  ×
-                </button>
-              </div>
-            </div>
-
-            {/* CONTEÚDO */}
-            <div className="pm-sacola-conteudo">
-              {cartCount === 0 ? (
-                <div className="pm-sacola-vazia">
-                  <h3>
-                    Você Não Tem Nada No Carrinho
-                  </h3>
-
-                  {!logged ? (
-                    <>
-                      <div className="pm-sacola-divisor">
-                        <span>Login</span>
-                      </div>
-
-                      <p>
-                        Para visualizar seu carrinho,
-                        faça{' '}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCarrinhoAberto(false);
-                            goAuth('entrar');
-                          }}
-                        >
-                          login
-                        </button>
-                      </p>
-                    </>
-                  ) : (
-                    <p>
-                      Adicione produtos ao seu carrinho
-                      para continuar.
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <div className="pc-sacola-lista">{cartItems.map((item,i)=><article key={i}><strong>{item.quantidade}× {item.nome}</strong><p>{item.extras.join(', ')}</p><span>{moeda(item.quantidade*item.unitario)}</span><button onClick={()=>onRemoverItem(i)}>Remover</button></article>)}<h3>Total: {moeda(cartItems.reduce((s,i)=>s+i.quantidade*i.unitario,0))}</h3><p>Finalização do pedido em desenvolvimento.</p></div>
-              )}
-            </div>
-          </aside>
-        </div>
-      )}
+      {carrinhoAberto && <Carrinho onCheckout={id=>{setCarrinhoAberto(false);onCheckout(id)}} itens={cartItems} logged={logged} idUsuario={idUsuario} onFechar={()=>setCarrinhoAberto(false)} onLogin={()=>{setCarrinhoAberto(false);goAuth('entrar')}} onRemover={onRemoverItem} onEditar={onEditarItem} onFinalizar={(id,chaves)=>{setCarrinhoAberto(false);onFinalizar(id,chaves)}} />}
     </>
   );
 }

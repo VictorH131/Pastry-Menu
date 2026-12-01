@@ -6,6 +6,7 @@ import Header from './components/HeaderCliente';
 import Footer from './components/FooterCliente';
 import Home from './pages/Home';
 import Pedidos from './pages/Pedidos';
+import Checkout from './pages/Checkout';
 import Catalogo, {type ItemSacola} from './pages/Catalogo';
 import MinhaArea from './pages/MinhaArea';
 import Admin from './pages/Admin';
@@ -22,7 +23,7 @@ import './styles/auth.css';
 
 type AuthView = 'entrar' | 'cadastrar' | 'telefone' | 'verificar' | null;
 
-type Pagina = 'inicio' | 'area' | 'admin' | 'catalogo' | 'pedidos';
+type Pagina = 'inicio' | 'area' | 'admin' | 'catalogo' | 'pedidos' | 'checkout';
 
 
 
@@ -33,7 +34,8 @@ export default function App() {
   const [area, setArea] = useState<Area | null>(null);
 
   /* NAVEGAÇÃO */
-  const [pagina, setPagina] = useState<Pagina>('inicio');
+  const [pagina, setPagina] = useState<Pagina>(()=>new URLSearchParams(location.search).get('pagina')==='pedidos'?'pedidos':new URLSearchParams(location.search).has('loja')?'catalogo':'inicio');
+  const [lojaCheckout,setLojaCheckout]=useState<number>(1);
   const [telaArea, setTelaArea] = useState<'home'|'help'>('home');
   const [carregando, setCarregando] = useState(true);
 
@@ -43,6 +45,7 @@ export default function App() {
       inicio: 'Início',
       catalogo: 'Cardápio',
       pedidos: 'Meus Pedidos',
+      checkout: 'Finalizar pedido',
       area: 'Minha Página',
       admin: 'Administração',
     };
@@ -51,6 +54,10 @@ export default function App() {
 
   /* CARRINHO */
   const [cartItems, setCartItems] = useState<ItemSacola[]>([]);
+  const [cartConta,setCartConta]=useState<number|null>(null);
+  const [idLoja,setIdLoja]=useState(()=>{const n=Number(new URLSearchParams(location.search).get('loja')||1);return Number.isSafeInteger(n)&&n>0?n:1;});
+  useEffect(()=>{const id=area?.usuario.id_usu??null;if(id===cartConta)return;let itens:ItemSacola[]=[];if(id!==null){try{const salvos=JSON.parse(sessionStorage.getItem(`pm-sacola-${id}`)||'[]');if(Array.isArray(salvos))itens=salvos.filter(i=>i&&typeof i.chave==='string'&&Array.isArray(i.adicionais));}catch{/* armazenamento indisponível */}}setCartItems(itens);setCartConta(id);},[area?.usuario.id_usu,cartConta]);
+  useEffect(()=>{if(cartConta!==null&&cartConta===area?.usuario.id_usu){try{sessionStorage.setItem(`pm-sacola-${cartConta}`,JSON.stringify(cartItems));}catch{/* armazenamento indisponível */}}},[cartItems,cartConta,area?.usuario.id_usu]);
 
   const cartCount = cartItems.reduce(
     (total, item) => total + item.quantidade,
@@ -179,6 +186,7 @@ export default function App() {
         method: 'POST'
       });
 
+      if(cartConta!==null)try{sessionStorage.removeItem(`pm-sacola-${cartConta}`);}catch{/* armazenamento indisponível */}
       setArea(null);
       setCartItems([]);
       setPagina('inicio');
@@ -208,6 +216,7 @@ export default function App() {
         method: 'POST'
       });
 
+      if(cartConta!==null)try{sessionStorage.removeItem(`pm-sacola-${cartConta}`);}catch{/* armazenamento indisponível */}
       setArea(null);
       setCartItems([]);
       setPagina('inicio');
@@ -223,6 +232,8 @@ export default function App() {
 
     }
   }
+
+  const finalizarPedido: (id:number,chaves:string[])=>void = (id,chaves)=>{const novos=cartItems.filter(x=>x.id_loja!==id||!chaves.includes(x.chave));if(cartConta!==null)try{sessionStorage.setItem(`pm-sacola-${cartConta}`,JSON.stringify(novos));}catch{/* armazenamento indisponível */}setCartItems(novos);setPagina('pedidos');};
 
   /* RENDERIZAÇÃO DO PAINEL ADMINISTRATIVO */
   if (pagina === 'admin' && logged && possuiLoja) {
@@ -243,7 +254,11 @@ export default function App() {
         usuario={area?.usuario}
         cartCount={cartCount}
         cartItems={cartItems}
-        onRemoverItem={i=>setCartItems(old=>old.filter((_,j)=>i!==j))}
+        onRemoverItem={i=>setCartItems(old=>old.filter(x=>x.chave!==i))}
+        onEditarItem={item=>setCartItems(old=>old.map(x=>x.chave===item.chave?item:x))}
+        onFinalizar={finalizarPedido}
+        onCheckout={id=>{setLojaCheckout(id);setPagina("checkout");window.scrollTo(0,0)}}
+        idUsuario={area?.usuario.id_usu}
         goAuth={goAuth}
         unavailable={unavailable}
         notify={notify}
@@ -264,10 +279,12 @@ export default function App() {
 
       ) : pagina === 'inicio' ? (
 
-        <Home onCatalogo={() => setPagina('catalogo')} />
+        <Home onCatalogo={() => {setIdLoja(1);setPagina('catalogo')}} />
 
       ) : pagina === 'catalogo' ? (
-        <Catalogo logged={logged} onLogin={()=>goAuth('entrar')} onAdicionar={item=>{setCartItems(old=>[...old,item]);notify('success','Sacola','Produto adicionado.')}} />
+        <Catalogo idLoja={idLoja} logged={logged} onLogin={()=>goAuth('entrar')} onAdicionar={item=>{setCartItems(old=>[...old,item]);notify('success','Sacola','Produto adicionado.')}} />
+      ) : pagina === 'checkout' ? (
+        <Checkout key={lojaCheckout} lojaInicial={lojaCheckout} itens={cartItems.filter(i=>i.id_loja===lojaCheckout)} logged={logged} idUsuario={area?.usuario.id_usu} onFechar={()=>{setIdLoja(lojaCheckout);setPagina('catalogo')}} onLogin={()=>goAuth('entrar')} onRemover={i=>setCartItems(old=>old.filter(x=>x.chave!==i))} onEditar={item=>setCartItems(old=>old.map(x=>x.chave===item.chave?item:x))} onFinalizar={finalizarPedido}/>
       ) : pagina === 'pedidos' ? (
         <Pedidos logged={logged} usuario={area?.usuario} onLogin={()=>goAuth('entrar')} onCatalogo={()=>setPagina('catalogo')} onAjuda={()=>void abrirArea("help")} onRepetir={itens=>{setCartItems(old=>[...old,...itens]);notify('success','Sacola','Pedido anterior adicionado à sacola.')}} />
 

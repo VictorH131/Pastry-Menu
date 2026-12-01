@@ -17,6 +17,7 @@ import { OAuth2Client } from 'google-auth-library';
 import { promisify } from 'node:util';
 import type { RowDataPacket, ResultSetHeader } from 'mysql2';
 import { banco } from '../config/database.js';
+import { CheckoutErro, cotar, registrar, abrirPagamento, onlineDisponivel } from './checkout.js';
 const scrypt = promisify(scryptCallback);
 export const api = Router();
 /* CONFIGURAÇÕES DE SESSÃO */
@@ -442,6 +443,7 @@ api.get('/minha-area', asyncRoute(async (req, res) => {
   );
   res.json({
     usuario: {
+      id_usu: usuario.id_usu,
       nome: usuario.nome,
       email: usuario.email
     },
@@ -479,10 +481,10 @@ api.get('/admin/loja', asyncRoute(async (req, res) => {
       COUNT(CASE WHEN situacao = 'pronto' THEN 1 END) AS prontos,
       COALESCE(SUM(CASE WHEN situacao = 'concluido' AND criado_em >= CURDATE() AND criado_em < CURDATE() + INTERVAL 1 DAY THEN total END),0) AS faturamento,
       COALESCE(AVG(CASE WHEN situacao = 'concluido' AND criado_em >= CURDATE() AND criado_em < CURDATE() + INTERVAL 1 DAY THEN total END),0) AS ticket
-      FROM pedidos WHERE ${co} = ?`, [loja.id_loja]);
+      FROM pedidos WHERE ${co} = ? AND (pagamento_momento='retirada' OR EXISTS (SELECT 1 FROM pagamentos pg WHERE pg.id_pedido=pedidos.id_pedido AND pg.situacao='aprovado'))`, [loja.id_loja]);
     indicadores = { hoje: Number(m[0].hoje), preparando: Number(m[0].preparando), prontos: Number(m[0].prontos), faturamento: Number(m[0].faturamento), ticket: Number(m[0].ticket) };
     const itens = tem('itens_pedido', 'id_pedido', 'quantidade') ? '(SELECT COALESCE(SUM(i.quantidade),0) FROM itens_pedido i WHERE i.id_pedido = p.id_pedido)' : 'NULL';
-    const [lista] = await banco.execute<RowDataPacket[]>(`SELECT p.id_pedido AS id,p.numero_pedido,p.nome_cliente,p.total,p.situacao,p.criado_em,p.agendado_para,${itens} AS itens FROM pedidos p WHERE p.${co} = ? ORDER BY p.criado_em DESC,p.id_pedido DESC`, [loja.id_loja]);
+    const [lista] = await banco.execute<RowDataPacket[]>(`SELECT p.id_pedido AS id,p.numero_pedido,p.nome_cliente,p.total,p.situacao,p.criado_em,p.agendado_para,${itens} AS itens FROM pedidos p WHERE p.${co} = ? AND (p.pagamento_momento='retirada' OR EXISTS (SELECT 1 FROM pagamentos pg WHERE pg.id_pedido=p.id_pedido AND pg.situacao='aprovado')) ORDER BY p.criado_em DESC,p.id_pedido DESC`, [loja.id_loja]);
     pedidos = lista;
   }
   res.json({ possui_loja: true, loja: { ...loja, ativo: Boolean(loja.ativo) }, catalogo, indicadores, pedidos });
@@ -557,7 +559,7 @@ api.post('/estabelecimentos', asyncRoute(async (req, res) => {
 api.get('/admin/pedidos/:id', asyncRoute(async (req, res) => {
   const u = await exigirUsuario(req, res); if (!u) return;
   const id = String(req.params.id); if (!/^\d+$/.test(id)) { res.status(400).json({ erro: 'Pedido inválido.' }); return; }
-  const [rows] = await banco.execute<RowDataPacket[]>(`SELECT p.* FROM pedidos p JOIN estabelecimentos e ON e.id_loja=p.id_loja WHERE p.id_pedido=? AND e.id_usu=?`, [id, u.id_usu]);
+  const [rows] = await banco.execute<RowDataPacket[]>(`SELECT p.*,(SELECT pg.situacao FROM pagamentos pg WHERE pg.id_pedido=p.id_pedido ORDER BY pg.id_pagamento DESC LIMIT 1) pagamento_estado FROM pedidos p JOIN estabelecimentos e ON e.id_loja=p.id_loja WHERE p.id_pedido=? AND e.id_usu=? AND (p.pagamento_momento='retirada' OR EXISTS (SELECT 1 FROM pagamentos pg WHERE pg.id_pedido=p.id_pedido AND pg.situacao='aprovado'))`, [id, u.id_usu]);
   if (!rows.length) { res.status(404).json({ erro: 'Pedido não encontrado.' }); return; }
   const [itens] = await banco.execute<RowDataPacket[]>(`SELECT * FROM itens_pedido WHERE id_pedido=? ORDER BY id_item_pedido`, [id]);
   const [adicionais] = await banco.execute<RowDataPacket[]>(`SELECT a.* FROM adicionais_item_pedido a JOIN itens_pedido i ON i.id_item_pedido=a.id_item_pedido WHERE i.id_pedido=?`, [id]);
@@ -570,11 +572,13 @@ api.patch('/admin/pedidos/:id/status', asyncRoute(async (req, res) => {
   const c = await banco.getConnection();
   try {
     await c.beginTransaction();
-    const [rows] = await c.execute<RowDataPacket[]>(`SELECT p.situacao,p.modalidade FROM pedidos p JOIN estabelecimentos e ON e.id_loja=p.id_loja WHERE p.id_pedido=? AND e.id_usu=? FOR UPDATE`, [id, u.id_usu]);
+    const [rows] = await c.execute<RowDataPacket[]>(`SELECT p.situacao,p.modalidade,p.pagamento_momento,p.id_cupom_checkout,(SELECT pg.situacao FROM pagamentos pg WHERE pg.id_pedido=p.id_pedido ORDER BY pg.id_pagamento DESC LIMIT 1) pagamento_estado FROM pedidos p JOIN estabelecimentos e ON e.id_loja=p.id_loja WHERE p.id_pedido=? AND e.id_usu=? FOR UPDATE`, [id, u.id_usu]);
     if (!rows.length) { await c.rollback(); res.status(404).json({ erro: 'Pedido não encontrado.' }); return; }
-    const p = rows[0]; const proximos: Record<string, string[]> = { pendente: ['confirmado', 'cancelado'], confirmado: ['preparando', 'cancelado'], preparando: ['pronto', 'cancelado'], pronto: ['concluido', 'cancelado'] };
+    const p = rows[0]; if(destino==='concluido'&&p.pagamento_momento==='retirada'&&p.pagamento_estado==='pendente'&&req.body?.pagamento_recebido!==true){await c.rollback();res.status(409).json({erro:'Confirme o recebimento do pagamento antes de concluir.'});return;} if(p.pagamento_momento==='online' && (p.pagamento_estado!=='aprovado'||destino==='cancelado')){await c.rollback();res.status(409).json({erro:'Pedido online exige pagamento aprovado. Cancelamento de pedido pago requer estorno e não está automatizado.'});return;} const proximos: Record<string, string[]> = { pendente: ['confirmado', 'cancelado'], confirmado: ['preparando', 'cancelado'], preparando: ['pronto', 'cancelado'], pronto: ['concluido', 'cancelado'] };
     if (req.body?.anterior !== p.situacao || !proximos[p.situacao]?.includes(destino) || ((destino === 'pronto' || destino === 'cancelado') && req.body?.confirmado !== true)) { await c.rollback(); res.status(409).json({ erro: 'Transição inválida ou pedido atualizado. Reabra o pedido.' }); return; }
     await c.execute('UPDATE pedidos SET situacao=? WHERE id_pedido=?', [destino, id]);
+    if(p.pagamento_momento==='retirada'&&destino==='concluido'&&req.body?.pagamento_recebido===true)await c.execute("UPDATE pagamentos SET situacao='aprovado',pago_em=NOW() WHERE id_pedido=? AND situacao='pendente'",[id]);
+    if(p.pagamento_momento==='retirada'&&destino==='cancelado'){await c.execute("UPDATE pagamentos SET situacao='cancelado' WHERE id_pedido=? AND situacao='pendente'",[id]);if(p.id_cupom_checkout)await c.execute('UPDATE cupons SET usos=GREATEST(usos-1,0) WHERE id_cupom=?',[p.id_cupom_checkout]);}
     await c.execute('INSERT INTO historico_situacoes_pedido (id_pedido,id_usu,situacao_anterior,situacao_nova) VALUES (?,?,?,?)', [id, u.id_usu, p.situacao, destino]);
     await c.commit(); res.json({ situacao: destino });
   } catch (e) { await c.rollback(); throw e; } finally { c.release(); }
@@ -751,8 +755,8 @@ api.post('/admin/configuracoes/acao',asyncRoute(async(req,res)=>{
  const [ls]=await c.execute<RowDataPacket[]>('SELECT id_loja FROM estabelecimentos WHERE id_usu=? ORDER BY id_loja DESC LIMIT 1 FOR UPDATE',[u.id_usu]);if(!ls.length){await c.rollback();res.status(403).json({erro:'Sem estabelecimento.'});return;}
  const id=ls[0].id_loja;let total=0;
  if(acao==='cancelar'){
- const [ps]=await c.execute<RowDataPacket[]>("SELECT id_pedido FROM pedidos WHERE id_loja=? AND situacao='pendente' FOR UPDATE",[id]);
- for(const p of ps){await c.execute("UPDATE pedidos SET situacao='cancelado' WHERE id_pedido=?",[p.id_pedido]);await c.execute("INSERT INTO historico_situacoes_pedido (id_pedido,id_usu,situacao_anterior,situacao_nova) VALUES (?,?,'pendente','cancelado')",[p.id_pedido,u.id_usu]);}total=ps.length;
+ const [ps]=await c.execute<RowDataPacket[]>("SELECT id_pedido,id_cupom_checkout FROM pedidos WHERE id_loja=? AND situacao='pendente' AND pagamento_momento='retirada' FOR UPDATE",[id]);
+ for(const p of ps){if(p.id_cupom_checkout)await c.execute('UPDATE cupons SET usos=GREATEST(usos-1,0) WHERE id_cupom=?',[p.id_cupom_checkout]);await c.execute("UPDATE pagamentos SET situacao='cancelado' WHERE id_pedido=? AND situacao='pendente'",[p.id_pedido]);await c.execute("UPDATE pedidos SET situacao='cancelado' WHERE id_pedido=?",[p.id_pedido]);await c.execute("INSERT INTO historico_situacoes_pedido (id_pedido,id_usu,situacao_anterior,situacao_nova) VALUES (?,?,'pendente','cancelado')",[p.id_pedido,u.id_usu]);}total=ps.length;
  }else if(acao==='desativar'){const [r]=await c.execute<ResultSetHeader>('UPDATE produtos SET disponivel=FALSE WHERE id_loja=? AND disponivel=TRUE',[id]);total=r.affectedRows;}
  else{const [r]=await c.execute<ResultSetHeader>('DELETE FROM produtos WHERE id_loja=?',[id]);total=r.affectedRows;}
  await c.commit();res.json({ok:true,total});
@@ -764,12 +768,12 @@ api.get('/admin/busca',asyncRoute(async(req,res)=>{
  const u=await exigirUsuario(req,res);if(!u)return;
  const q=String(req.query.q||'').trim().slice(0,160);if(!q){res.json([]);return;}
  const [ls]=await banco.execute<RowDataPacket[]>('SELECT id_loja FROM estabelecimentos WHERE id_usu=? ORDER BY id_loja DESC LIMIT 1',[u.id_usu]);if(!ls.length){res.sendStatus(403);return;}const id=ls[0].id_loja;
- const consultas=[['produtos','SELECT id_produto id,nome FROM produtos WHERE id_loja=? AND LOCATE(?,nome)>0 LIMIT 15'],['categorias','SELECT id_categoria id,nome FROM categorias WHERE id_loja=? AND LOCATE(?,nome)>0 LIMIT 15'],['adicionais','SELECT a.id_adicional id,a.nome FROM adicionais a JOIN grupos_adicionais g ON g.id_grupo=a.id_grupo WHERE g.id_loja=? AND LOCATE(?,a.nome)>0 LIMIT 15'],['pedidos',"SELECT id_pedido id,CONCAT(numero_pedido,' — ',nome_cliente) nome FROM pedidos WHERE id_loja=? AND LOCATE(?,CONCAT(numero_pedido,' ',nome_cliente))>0 ORDER BY criado_em DESC LIMIT 15"]];
+ const consultas=[['produtos','SELECT id_produto id,nome FROM produtos WHERE id_loja=? AND LOCATE(?,nome)>0 LIMIT 15'],['categorias','SELECT id_categoria id,nome FROM categorias WHERE id_loja=? AND LOCATE(?,nome)>0 LIMIT 15'],['adicionais','SELECT a.id_adicional id,a.nome FROM adicionais a JOIN grupos_adicionais g ON g.id_grupo=a.id_grupo WHERE g.id_loja=? AND LOCATE(?,a.nome)>0 LIMIT 15'],['pedidos',"SELECT id_pedido id,CONCAT(numero_pedido,' — ',nome_cliente) nome FROM pedidos WHERE id_loja=? AND (pagamento_momento='retirada' OR EXISTS (SELECT 1 FROM pagamentos pg WHERE pg.id_pedido=pedidos.id_pedido AND pg.situacao='aprovado')) AND LOCATE(?,CONCAT(numero_pedido,' ',nome_cliente))>0 ORDER BY criado_em DESC LIMIT 15"]];
  const resultados=await Promise.all(consultas.map(async([tipo,sql])=>{const [r]=await banco.execute<RowDataPacket[]>(sql,[id,q]);return r.map(x=>({tipo,id:String(x.id),nome:x.nome}));}));res.json(resultados.flat());
 }));
 api.get('/admin/notificacoes',asyncRoute(async(req,res)=>{
  const u=await exigirUsuario(req,res);if(!u)return;const [ls]=await banco.execute<RowDataPacket[]>('SELECT id_loja FROM estabelecimentos WHERE id_usu=? ORDER BY id_loja DESC LIMIT 1',[u.id_usu]);if(!ls.length){res.sendStatus(403);return;}const id=ls[0].id_loja;
- const [p]=await banco.execute<RowDataPacket[]>("SELECT id_pedido,numero_pedido,situacao,agendado_para FROM pedidos WHERE id_loja=? AND (situacao='pendente' OR (situacao IN ('confirmado','preparando') AND agendado_para IS NOT NULL AND agendado_para<=NOW()+INTERVAL 1 HOUR)) ORDER BY criado_em DESC LIMIT 30",[id]);
+ const [p]=await banco.execute<RowDataPacket[]>("SELECT id_pedido,numero_pedido,situacao,agendado_para FROM pedidos WHERE id_loja=? AND (pagamento_momento='retirada' OR EXISTS (SELECT 1 FROM pagamentos pg WHERE pg.id_pedido=pedidos.id_pedido AND pg.situacao='aprovado')) AND (situacao='pendente' OR (situacao IN ('confirmado','preparando') AND agendado_para IS NOT NULL AND agendado_para<=NOW()+INTERVAL 1 HOUR)) ORDER BY criado_em DESC LIMIT 30",[id]);
  const [a]=await banco.execute<RowDataPacket[]>('SELECT id_avaliacao,nota FROM avaliacoes WHERE id_loja=? AND criado_em>=NOW()-INTERVAL 1 DAY ORDER BY criado_em DESC LIMIT 15',[id]);
  res.json([...p.map(x=>({id:'p'+x.id_pedido+':'+x.situacao,tipo:'pedidos',alvo:String(x.id_pedido),nome:'Pedido '+x.numero_pedido+' — '+(x.situacao==='pendente'?'aguardando confirmação':'retirada próxima ou vencida')})),...a.map(x=>({id:'a'+x.id_avaliacao,tipo:'avaliacoes',alvo:String(x.id_avaliacao),nome:'Nova avaliação — '+x.nota+'/5'}))]);
 }));
@@ -809,8 +813,9 @@ api.patch('/admin/divulgacao',asyncRoute(async(req,res)=>{
  await banco.execute('UPDATE estabelecimentos SET divulgacao=? WHERE id_loja=? AND id_usu=?',[JSON.stringify({titulo,subtitulo,galeria,promocoes,banner,instagram,facebook,whatsapp}),ls[0].id_loja,u.id_usu]);res.json({ok:true});
 }));
 
-api.get('/cliente/catalogo',asyncRoute(async(_req,res)=>{
- const [lojas]=await banco.execute<RowDataPacket[]>('SELECT id_loja,nome,descricao,caminho_logo,caminho_capa,ativo,tempo_preparo,tipo_operacao,pedidos_agendados,exigir_pedido_minimo,valor_pedido_minimo,logradouro,numero,bairro,cidade,estado,cep,telefone,email,divulgacao FROM estabelecimentos WHERE id_loja=1 AND suspenso=FALSE');
+api.get('/cliente/catalogo',asyncRoute(async(req,res)=>{
+ const idSolicitado=Number(req.query.loja??1);if(!Number.isSafeInteger(idSolicitado)||idSolicitado<1){res.status(400).json({erro:'Loja inválida.'});return;}
+ const [lojas]=await banco.execute<RowDataPacket[]>('SELECT id_loja,nome,descricao,caminho_logo,caminho_capa,ativo,tempo_preparo,tipo_operacao,pedidos_agendados,exigir_pedido_minimo,valor_pedido_minimo,logradouro,numero,bairro,cidade,estado,cep,telefone,email,divulgacao FROM estabelecimentos WHERE id_loja=? AND suspenso=FALSE',[idSolicitado]);
  if(!lojas.length){res.status(404).json({erro:'Loja indisponível.'});return;}
  const id=lojas[0].id_loja;
  const [categorias]=await banco.execute<RowDataPacket[]>('SELECT id_categoria,nome FROM categorias WHERE id_loja=? ORDER BY ordem,nome',[id]);
@@ -820,9 +825,9 @@ api.get('/cliente/catalogo',asyncRoute(async(_req,res)=>{
  const [vinculos]=await banco.execute<RowDataPacket[]>('SELECT id_produto,id_grupo FROM produtos_grupos_adicionais WHERE id_loja=?',[id]);
  const [horarios]=await banco.execute<RowDataPacket[]>('SELECT dia_semana,aberto,horario_abertura,horario_fechamento FROM horarios_funcionamento WHERE id_loja=? ORDER BY dia_semana',[id]);
  const [avaliacoes]=await banco.execute<RowDataPacket[]>(`SELECT a.id_avaliacao,a.nota,a.comentario,a.resposta,a.respondido_em,a.criado_em,u.nome cliente FROM avaliacoes a JOIN usuarios u ON u.id_usu=a.id_usu WHERE a.id_loja=? ORDER BY a.criado_em DESC`,[id]);
- const [pagamentos]=await banco.execute<RowDataPacket[]>('SELECT nome FROM formas_pagamento WHERE id_loja=? AND ativo=TRUE ORDER BY nome',[id]);
+ const [pagamentos]=await banco.execute<RowDataPacket[]>('SELECT id_forma_pagamento,nome,tipo FROM formas_pagamento WHERE id_loja=? AND ativo=TRUE ORDER BY nome',[id]);
  const [populares]=await banco.execute<RowDataPacket[]>(`SELECT i.id_produto,SUM(i.quantidade) quantidade FROM itens_pedido i JOIN pedidos p ON p.id_pedido=i.id_pedido JOIN produtos pr ON pr.id_produto=i.id_produto AND pr.id_loja=p.id_loja WHERE p.id_loja=? AND p.situacao='concluido' AND pr.disponivel=TRUE GROUP BY i.id_produto ORDER BY quantidade DESC,i.id_produto LIMIT 6`,[id]);
- res.json({loja:lojas[0],categorias,produtos,grupos,adicionais,vinculos,horarios,avaliacoes,pagamentos,populares});
+ res.json({loja:lojas[0],categorias,produtos,grupos,adicionais,vinculos,horarios,avaliacoes,pagamentos,populares,online:onlineDisponivel(id)&&pagamentos.some(p=>p.tipo==='credito')});
 }));
 
 // Cupons exclusivos do estabelecimento autenticado.
@@ -853,7 +858,7 @@ api.delete('/admin/cupons/:id',asyncRoute(async(req,res)=>{
 // Histórico privado do cliente. Nunca consulta pedidos de outra conta.
 api.get('/cliente/pedidos', asyncRoute(async(req,res)=>{
  const u=await exigirUsuario(req,res); if(!u)return;
- const [pedidos]=await banco.execute<RowDataPacket[]>(`SELECT p.id_pedido,p.id_loja,p.numero_pedido,p.situacao,p.total,p.criado_em,p.agendado_para,p.preferencia_pagamento,p.observacoes,e.nome loja,e.telefone,e.caminho_logo,a.nota,a.comentario FROM pedidos p JOIN estabelecimentos e ON e.id_loja=p.id_loja LEFT JOIN avaliacoes a ON a.id_pedido=p.id_pedido WHERE p.id_usu=? AND p.modalidade='retirada' ORDER BY p.criado_em DESC`,[u.id_usu]);
+ const [pedidos]=await banco.execute<RowDataPacket[]>(`SELECT p.id_pedido,p.id_loja,p.numero_pedido,p.situacao,p.total,p.criado_em,p.agendado_para,p.preferencia_pagamento,p.pagamento_momento,(SELECT pg.situacao FROM pagamentos pg WHERE pg.id_pedido=p.id_pedido ORDER BY pg.id_pagamento DESC LIMIT 1) pagamento_estado,p.observacoes,e.nome loja,e.telefone,e.caminho_logo,a.nota,a.comentario FROM pedidos p JOIN estabelecimentos e ON e.id_loja=p.id_loja LEFT JOIN avaliacoes a ON a.id_pedido=p.id_pedido WHERE p.id_usu=? AND p.modalidade='retirada' ORDER BY p.criado_em DESC`,[u.id_usu]);
  const [itens]=await banco.execute<RowDataPacket[]>(`SELECT i.*,pr.caminho_imagem FROM itens_pedido i JOIN pedidos p ON p.id_pedido=i.id_pedido LEFT JOIN produtos pr ON pr.id_produto=i.id_produto AND pr.id_loja=p.id_loja WHERE p.id_usu=? AND p.modalidade='retirada'`,[u.id_usu]);
  const [extras]=await banco.execute<RowDataPacket[]>(`SELECT a.* FROM adicionais_item_pedido a JOIN itens_pedido i ON i.id_item_pedido=a.id_item_pedido JOIN pedidos p ON p.id_pedido=i.id_pedido WHERE p.id_usu=? AND p.modalidade='retirada'`,[u.id_usu]);
  res.set('Cache-Control','no-store');res.json(pedidos.map(p=>({...p,itens:itens.filter(i=>String(i.id_pedido)===String(p.id_pedido)).map(i=>({...i,extras:extras.filter(a=>String(a.id_item_pedido)===String(i.id_item_pedido))}))})));
@@ -973,3 +978,10 @@ api.post('/cliente/foto', limitar, raw({type:['image/png','image/jpeg','image/we
  const foto='/api/imagens-loja/'+nome;await banco.execute('UPDATE usuarios SET foto=? WHERE id_usu=?',[foto,u.id_usu]);res.json({foto});
 }));
 api.delete('/cliente/foto',limitar,asyncRoute(async(req,res)=>{const u=await exigirUsuario(req,res);if(!u)return;await banco.execute('UPDATE usuarios SET foto=NULL WHERE id_usu=?',[u.id_usu]);res.json({foto:null});}));
+
+// Checkout autenticado. Valores e disponibilidade são sempre validados no servidor.
+api.post('/cliente/checkout/cotacao',asyncRoute(async(req,res)=>{const u=await exigirUsuario(req,res);if(!u)return;try{res.json(await cotar(req.body));}catch(e){if(e instanceof CheckoutErro){res.status(400).json({erro:e.message});return;}throw e;}}));
+api.post('/cliente/checkout',asyncRoute(async(req,res)=>{const u=await exigirUsuario(req,res);if(!u)return;try{const p=await registrar(req.body,u.id_usu);res.json(p);}catch(e){if(e instanceof CheckoutErro){res.status(409).json({erro:e.message});return;}throw e;}}));
+api.post('/cliente/pedidos/:id/pagamento',asyncRoute(async(req,res)=>{const u=await exigirUsuario(req,res);if(!u)return;const id=Number(req.params.id);if(!Number.isSafeInteger(id)||id<1){res.sendStatus(400);return;}try{res.json(await abrirPagamento(id,u.id_usu));}catch(e){if(e instanceof CheckoutErro){res.status(409).json({erro:e.message});return;}throw e;}}));
+
+api.get('/cliente/checkout/confirmacao/:chave',asyncRoute(async(req,res)=>{const u=await exigirUsuario(req,res);if(!u)return;const k=String(req.params.chave);if(!/^[a-f0-9-]{36}$/.test(k)){res.sendStatus(400);return;}const c=await banco.getConnection();try{await c.beginTransaction();await c.execute('SELECT id_usu FROM usuarios WHERE id_usu=? FOR UPDATE',[u.id_usu]);const [rows]=await c.execute<RowDataPacket[]>('SELECT id_pedido FROM pedidos WHERE id_usu=? AND checkout_chave=?',[u.id_usu,k]);await c.commit();res.set('Cache-Control','no-store').json({id_pedido:rows[0]?.id_pedido??null});}catch(e){await c.rollback();throw e;}finally{c.release();}}));

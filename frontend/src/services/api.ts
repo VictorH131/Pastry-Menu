@@ -10,6 +10,7 @@ export type Loja = {
 };
 export type Area = {
   usuario: {
+    id_usu: number;
     nome: string;
     email: string;
     foto?: string | null;

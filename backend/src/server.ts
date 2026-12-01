@@ -1,6 +1,7 @@
 
 import { app } from './app.js';
 import { banco } from './config/database.js';
+import { verificarPagamentos } from './routes/checkout.js';
 import { logger } from './utils/logger.js';
 
 // Define e valida a porta do backend
@@ -35,6 +36,8 @@ async function iniciarServidor(): Promise<void> {
 
     app.listen(port, process.env.HOST ?? '127.0.0.1', () => {
       void logger.info(`API disponível na porta ${port}`);
+      const conferir=()=>void verificarPagamentos().catch(()=>void logger.erro('Falha ao reconciliar pagamentos online.'));
+      conferir();setInterval(conferir,30000).unref();
     });
   } catch (erro) {
     await logger.erro('Não foi possível iniciar o backend.');

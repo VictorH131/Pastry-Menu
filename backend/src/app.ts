@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { logger } from './utils/logger.js';
 import authRoutes from './routes/auth.js';
 import { api } from './routes/api.js';
+import { webhookStripe, CheckoutErro } from './routes/checkout.js';
 
 // Inicializa o Express
 export const app = express();
@@ -11,6 +12,12 @@ export const app = express();
 // Configurações de segurança
 app.disable('x-powered-by');
 app.use(helmet());
+// A Stripe assina os bytes originais, antes do parser JSON.
+app.post('/api/pagamentos/stripe/webhook/:loja',express.raw({type:'application/json',limit:'256kb'}),async(req,res)=>{
+  const loja=Number(req.params.loja);const sig=req.get('stripe-signature')||'';
+  if(!Number.isSafeInteger(loja)||loja<1){res.sendStatus(400);return;}
+  try{await webhookStripe(loja,req.body,sig);res.sendStatus(200);}catch(e){res.sendStatus(e instanceof CheckoutErro && /Assinatura inválida|Sessão inválida|Webhook indisponível/.test(e.message)?400:503);}
+});
 app.use(express.json({ limit: '16kb' }));
 
 // Rotas de autenticação Google
