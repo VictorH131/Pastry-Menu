@@ -27,6 +27,7 @@ CREATE TABLE estabelecimentos (
     descricao VARCHAR(160),
     caminho_logo VARCHAR(255),
     caminho_capa VARCHAR(255),
+    suspenso BOOLEAN NOT NULL DEFAULT FALSE,
 
     tipo_operacao ENUM('tradicional', 'dark_kitchen', 'ponto_movel') NOT NULL,
 
@@ -56,6 +57,44 @@ CREATE TABLE estabelecimentos (
 
     FOREIGN KEY (id_usu) REFERENCES usuarios(id_usu)
 );
+
+ALTER TABLE estabelecimentos
+    ADD COLUMN usar_gps BOOLEAN NOT NULL DEFAULT FALSE,
+    ADD COLUMN latitude DECIMAL(10,7) NULL,
+    ADD COLUMN longitude DECIMAL(10,7) NULL;
+
+ALTER TABLE estabelecimentos
+    ADD COLUMN agendamento_antecedencia_min INT UNSIGNED NOT NULL DEFAULT 60,
+    ADD COLUMN agendamento_limite_dias INT UNSIGNED NOT NULL DEFAULT 7,
+    ADD COLUMN agendamento_intervalo_min INT UNSIGNED NOT NULL DEFAULT 30,
+    ADD COLUMN agendamento_limite_pedidos INT UNSIGNED NOT NULL DEFAULT 5,
+    ADD COLUMN agendamento_loja_fechada BOOLEAN NOT NULL DEFAULT TRUE;
+
+
+
+
+
+ALTER TABLE estabelecimentos ADD COLUMN divulgacao JSON NULL;
+
+
+CREATE TABLE cupons (
+ id_cupom BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ id_loja BIGINT UNSIGNED NOT NULL,
+ codigo VARCHAR(40) NOT NULL,
+ tipo ENUM('percentual','fixo') NOT NULL,
+ valor DECIMAL(10,2) NOT NULL,
+ pedido_minimo DECIMAL(10,2) NOT NULL DEFAULT 0,
+ validade DATE NULL,
+ limite_usos INT UNSIGNED NULL,
+ usos INT UNSIGNED NOT NULL DEFAULT 0,
+ ativo BOOLEAN NOT NULL DEFAULT TRUE,
+ criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_cupom_loja (id_loja,codigo),
+ FOREIGN KEY (id_loja) REFERENCES estabelecimentos(id_loja) ON DELETE CASCADE,
+ CHECK (valor > 0 AND (tipo='fixo' OR valor<=100)),
+ CHECK (pedido_minimo>=0), CHECK (limite_usos IS NULL OR limite_usos>0)
+);
+
 
 CREATE TABLE sessoes_usuarios (
   token_hash CHAR(64) PRIMARY KEY,
@@ -89,6 +128,7 @@ CREATE TABLE produtos (
     nome VARCHAR(160) NOT NULL,
     descricao TEXT,
     preco_base DECIMAL(10,2) NOT NULL,
+    precificacao JSON NULL,
     caminho_imagem VARCHAR(255),
     disponivel BOOLEAN NOT NULL DEFAULT TRUE,
     adicionais BOOLEAN NOT NULL DEFAULT FALSE,

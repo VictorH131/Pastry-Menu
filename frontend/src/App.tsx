@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import Header from './components/Header';
-import Footer from './components/Footer';
+import Header from './components/HeaderCliente';
+import Footer from './components/FooterCliente';
 import Home from './pages/Home';
+import Pedidos from './pages/Pedidos';
+import Catalogo, {type ItemSacola} from './pages/Catalogo';
 import MinhaArea from './pages/MinhaArea';
 import Admin from './pages/Admin';
 import LoginModal from './components/LoginModal';
@@ -18,12 +20,9 @@ import './styles/auth.css';
 
 type AuthView = 'entrar' | 'cadastrar' | 'telefone' | 'verificar' | null;
 
-type Pagina = 'inicio' | 'area' | 'admin';
+type Pagina = 'inicio' | 'area' | 'admin' | 'catalogo' | 'pedidos';
 
-type CartItem = {
-  id: number;
-  quantidade: number;
-};
+
 
 export default function App() {
 
@@ -33,10 +32,11 @@ export default function App() {
 
   /* NAVEGAÇÃO */
   const [pagina, setPagina] = useState<Pagina>('inicio');
+  const [telaArea, setTelaArea] = useState<'home'|'help'>('home');
   const [carregando, setCarregando] = useState(true);
 
   /* CARRINHO */
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [cartItems, setCartItems] = useState<ItemSacola[]>([]);
 
   const cartCount = cartItems.reduce(
     (total, item) => total + item.quantidade,
@@ -121,10 +121,10 @@ export default function App() {
   }
 
   /* ABRIR MINHA ÁREA */
-  async function abrirArea() {
+  async function abrirArea(tela: "home" | "help" = "home") {
     try {
       await atualizarArea();
-
+      setTelaArea(tela);
       setPagina('area');
     } catch {
       if (logged) {
@@ -228,9 +228,14 @@ export default function App() {
         logged={logged}
         usuario={area?.usuario}
         cartCount={cartCount}
+        cartItems={cartItems}
+        onRemoverItem={i=>setCartItems(old=>old.filter((_,j)=>i!==j))}
         goAuth={goAuth}
         unavailable={unavailable}
         notify={notify}
+        pagina={pagina}
+        onCatalogo={() => setPagina('catalogo')}
+        onPedidos={() => setPagina('pedidos')}
         onHome={() => setPagina('inicio')}
         onArea={() => void abrirArea()}
         onLogout={() => void sair()}
@@ -245,18 +250,21 @@ export default function App() {
 
       ) : pagina === 'inicio' ? (
 
-        <Home
-          logged={logged}
-          goAuth={goAuth}
-          unavailable={unavailable}
-          notify={notify}
-        />
+        <Home onCatalogo={() => setPagina('catalogo')} />
+
+      ) : pagina === 'catalogo' ? (
+        <Catalogo logged={logged} onLogin={()=>goAuth('entrar')} onAdicionar={item=>{setCartItems(old=>[...old,item]);notify('success','Sacola','Produto adicionado.')}} />
+      ) : pagina === 'pedidos' ? (
+        <Pedidos logged={logged} usuario={area?.usuario} onLogin={()=>goAuth('entrar')} onCatalogo={()=>setPagina('catalogo')} onAjuda={()=>void abrirArea("help")} onRepetir={itens=>{setCartItems(old=>[...old,...itens]);notify('success','Sacola','Pedido anterior adicionado à sacola.')}} />
 
       ) : pagina === 'area' && area ? (
 
         <MinhaArea
           area={area}
+          telaInicial={telaArea}
           onAdmin={abrirAdmin}
+          onPedidos={() => setPagina("pedidos")}
+          onSair={() => void sair()}
         />
 
       ) : (
@@ -276,7 +284,7 @@ export default function App() {
 
       )}
 
-      <Footer unavailable={unavailable} />
+      <Footer onHome={() => setPagina('inicio')} onCatalogo={() => setPagina('catalogo')} />
 
       <NotificationModal />
 

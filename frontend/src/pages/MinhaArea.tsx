@@ -1,573 +1,96 @@
-import type { Area } from '../services/api';
+import {useEffect,useState,useRef} from 'react';
+import {requisicao,type Area} from '../services/api';
 import '../styles/cliente.css';
-
-type Props = {
-  area: Area;
-  onAdmin: () => void;
-};
-
-const iniciais = (nome: string): string =>
-  (nome || '')
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map(p => p[0]?.toUpperCase())
-    .join('') || '?';
-
-export default function MinhaArea({ area, onAdmin }: Props) {
-
-  if (!area?.usuario) {
-    return (
-      <main className="pm-perfil">
-        <div className="pm-perfil-container">
-          <p>Não foi possível carregar os dados da conta.</p>
-        </div>
-      </main>
-    );
-  }
-
-  const { usuario } = area;
-
-  const estabelecimentos = Array.isArray(area.estabelecimentos)
-    ? area.estabelecimentos
-    : [];
-
-  const quantidade = estabelecimentos.length;
-
-  const foto =
-    'foto' in usuario && typeof usuario.foto === 'string'
-      ? usuario.foto
-      : null;
-
-  return (
-    <main className="pm-perfil">
-      <div className="pm-perfil-container">
-
-        {/* TÍTULO */}
-        <header className="pm-perfil-titulo">
-          <h1>Painel do Perfil</h1>
-
-          <p>
-            Gerencie seus dados, suas lojas e suas preferências
-            em um só lugar.
-          </p>
-        </header>
-
-        <div className="pm-perfil-layout">
-
-          {/* MENU LATERAL */}
-          <aside className="pm-perfil-lateral">
-
-            {/* IDENTIDADE DO USUÁRIO */}
-            <section className="pm-perfil-card pm-perfil-identidade">
-
-              <div className="pm-perfil-pessoa">
-
-                {foto ? (
-                  <img
-                    className="pm-perfil-avatar"
-                    src={foto}
-                    alt="Foto do perfil"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <span className="pm-perfil-avatar pm-perfil-avatar-letra">
-                    {iniciais(usuario.nome)}
-                  </span>
-                )}
-
-                <div className="pm-perfil-pessoa-dados">
-
-                  <strong>{usuario.nome}</strong>
-
-                  <small>
-                    {usuario.email || 'E-mail não informado'}
-                  </small>
-
-                  <span className="pm-perfil-status">
-                    ● Conta ativa
-                  </span>
-
-                </div>
-              </div>
-
-              <div className="pm-perfil-resumo">
-
-                <div>
-                  <strong>{quantidade}</strong>
-
-                  <span>
-                    {quantidade === 1 ? 'Loja' : 'Lojas'}
-                  </span>
-                </div>
-
-                <div>
-                  <strong>—</strong>
-                  <span>Pedidos</span>
-                </div>
-
-                <div>
-                  <strong>—</strong>
-                  <span>Pontos</span>
-                </div>
-
-              </div>
-
-              <p className="pm-perfil-legenda">
-                Pedidos e pontos estarão disponíveis quando
-                forem integrados à sua conta.
-              </p>
-
-            </section>
-
-            {/* NAVEGAÇÃO DA CONTA */}
-            <section
-              className="pm-perfil-menu"
-              aria-label="Navegação da conta"
-            >
-
-              <h2>NAVEGAÇÃO DA CONTA</h2>
-
-              <div className="pm-perfil-menu-item">
-                <span>♧</span>
-                Notificações
-                <small>Em breve</small>
-              </div>
-
-              <div className="pm-perfil-menu-item">
-                <span>♙</span>
-                Recompensas &amp; Cupons
-                <small>Em breve</small>
-              </div>
-
-              <div className="pm-perfil-menu-item">
-                <span>⌖</span>
-                Endereços &amp; Pagamento
-                <small>Em breve</small>
-              </div>
-
-              <div className="pm-perfil-menu-item">
-                <span>▤</span>
-                Pastelarias &amp; Negócio
-
-                <small>
-                  {quantidade} {quantidade === 1 ? 'loja' : 'lojas'}
-                </small>
-              </div>
-
-              <div className="pm-perfil-menu-item">
-                <span>⚙</span>
-                Configurações Gerais
-                <small>Em breve</small>
-              </div>
-
-              <div className="pm-perfil-menu-item">
-                <span>◈</span>
-                Central de Ajuda
-                <small>Em breve</small>
-              </div>
-
-            </section>
-
-            <div className="pm-perfil-duvidas">
-
-              <strong>◉ Dúvidas sobre o sistema?</strong>
-
-              <p>
-                Em breve, você poderá consultar nossa central de ajuda.
-              </p>
-
-            </div>
-
-          </aside>
-
-          {/* CONTEÚDO PRINCIPAL */}
-          <div className="pm-perfil-conteudo">
-
-            {/* ENDEREÇOS E PAGAMENTOS */}
-            <div className="pm-perfil-topo-cards">
-
-              {/* ENDEREÇOS */}
-              <section className="pm-perfil-card pm-perfil-informacao">
-
-                <h2>
-                  <span className="pm-perfil-icone">⌖</span>
-                  Endereços Salvos
-                  <small>Em breve</small>
-                </h2>
-
-                <div className="pm-perfil-placeholder">
-
-                  <strong>Endereços de entrega</strong>
-
-                  <p>
-                    Você poderá salvar seus endereços de entrega aqui.
-                  </p>
-
-                </div>
-
-                <button
-                  type="button"
-                  disabled
-                  className="pm-perfil-botao-claro"
-                >
-                  ⌖ Gerenciar / Novo Endereço
-                </button>
-
-              </section>
-
-              {/* PAGAMENTOS */}
-              <section className="pm-perfil-card pm-perfil-informacao">
-
-                <h2>
-                  <span className="pm-perfil-icone">▣</span>
-                  Formas de Pagamento
-                  <small>Em breve</small>
-                </h2>
-
-                <div className="pm-perfil-placeholder">
-
-                  <strong>Formas de pagamento</strong>
-
-                  <p>
-                    Suas formas de pagamento aparecerão aqui.
-                  </p>
-
-                </div>
-
-                <button
-                  type="button"
-                  disabled
-                  className="pm-perfil-botao-claro"
-                >
-                  ▤ Adicionar Novo Cartão
-                </button>
-
-              </section>
-
-            </div>
-
-            {/* MINHAS LOJAS */}
-            <section className="pm-perfil-lojas">
-
-              <div className="pm-perfil-secao-titulo">
-
-                <div>
-
-                  <h2>▤ Minha Loja &amp; Gestão de Negócio</h2>
-
-                  <p>
-                    Gerencie seus estabelecimentos cadastrados.
-                  </p>
-
-                </div>
-
-                <span className="pm-perfil-contador">
-
-                  {quantidade}{' '}
-
-                  {quantidade === 1
-                    ? 'loja cadastrada'
-                    : 'lojas cadastradas'}
-
-                </span>
-
-              </div>
-
-              {quantidade === 0 ? (
-
-                /* USUÁRIO SEM LOJA */
-                <div className="pm-perfil-vazio">
-
-                  <div className="pm-perfil-vazio-aviso">
-                    O cadastro de novos estabelecimentos está
-                    temporariamente indisponível.
-                  </div>
-
-                  <div className="pm-perfil-loja-desenho">
-                    ▤
-                  </div>
-
-                  <h3>
-                    Você ainda não possui nenhuma loja cadastrada
-                  </h3>
-
-                  <p>
-                    Atualmente, apenas estabelecimentos já
-                    cadastrados podem acessar o painel administrativo.
-                  </p>
-
-                  <button
-                    type="button"
-                    className="pm-perfil-botao-claro"
-                    disabled
-                  >
-                    Cadastro temporariamente indisponível
-                  </button>
-
-                  <div className="pm-perfil-beneficios">
-
-                    <div>
-                      <strong>▤ Catálogo com QR Code</strong>
-
-                      <p>
-                        Cardápio digital para mesas, balcão
-                        e redes sociais.
-                      </p>
-                    </div>
-
-                    <div>
-                      <strong>▣ Pedidos no WhatsApp</strong>
-
-                      <p>
-                        Receba pedidos direto no WhatsApp
-                        ou pelo painel.
-                      </p>
-                    </div>
-
-                    <div>
-                      <strong>♧ Gestão de Pedidos</strong>
-
-                      <p>
-                        Controle comandas e organize seu atendimento.
-                      </p>
-                    </div>
-
-                  </div>
-
-                </div>
-
-              ) : (
-
-                /* USUÁRIO COM LOJA */
-                <div className="pm-perfil-lojas-lista">
-
-                  {estabelecimentos.map(loja => (
-
-                    <article
-                      className="pm-perfil-loja"
-                      key={loja.id_loja}
-                    >
-
-                      <div className="pm-perfil-loja-logo">
-
-                        {loja.caminho_logo ? (
-
-                          <img
-                            src={loja.caminho_logo}
-                            alt={`Logo de ${loja.nome}`}
-                          />
-
-                        ) : (
-
-                          <span>
-                            {iniciais(loja.nome)}
-                          </span>
-
-                        )}
-
-                      </div>
-
-                      <div>
-
-                        <h3>{loja.nome}</h3>
-
-                        <p>
-                          {[loja.cidade, loja.estado]
-                            .filter(Boolean)
-                            .join(' - ') ||
-                            'Localização não informada'}
-                        </p>
-
-                        {loja.descricao && (
-                          <p>{loja.descricao}</p>
-                        )}
-
-                        <small>
-                          Tempo de preparo:{' '}
-                          {loja.tempo_preparo || 'Não informado'}
-                        </small>
-
-                      </div>
-
-                    </article>
-
-                  ))}
-
-                  {/* BOTÃO ADMINISTRATIVO */}
-                  <button
-                    type="button"
-                    className="pm-perfil-botao-vermelho"
-                    onClick={onAdmin}
-                  >
-                    ▤ Acessar painel administrativo
-                  </button>
-
-                </div>
-
-              )}
-
-            </section>
-
-            {/* CUPONS E VOUCHERS */}
-            <section className="pm-perfil-card pm-perfil-secao">
-
-              <div className="pm-perfil-secao-titulo">
-
-                <div>
-
-                  <h2>Meus Cupons &amp; Vouchers</h2>
-
-                  <p>
-                    Seus benefícios e ofertas especiais.
-                  </p>
-
-                </div>
-
-                <span className="pm-perfil-tag">
-                  Em breve
-                </span>
-
-              </div>
-
-              <div className="pm-perfil-sem-dados">
-                Seus cupons aparecerão aqui quando essa
-                funcionalidade estiver disponível.
-              </div>
-
-            </section>
-
-            {/* SEGURANÇA E PEDIDOS */}
-            <div className="pm-perfil-baixo-cards">
-
-              {/* DADOS E SEGURANÇA */}
-              <section className="pm-perfil-card pm-perfil-secao">
-
-                <h2>♧ Meus Dados &amp; Segurança</h2>
-
-                <div className="pm-perfil-linha">
-
-                  <span>▤ E-mail da conta</span>
-
-                  <strong>
-                    {usuario.email || 'Não informado'}
-                  </strong>
-
-                </div>
-
-                <div className="pm-perfil-linha">
-
-                  <span>◈ Senha de Acesso</span>
-
-                  <small>Gerenciamento em breve</small>
-
-                </div>
-
-                <div className="pm-perfil-linha">
-
-                  <span>♢ Verificação em 2 Etapas</span>
-
-                  <small>Em breve</small>
-
-                </div>
-
-                <div className="pm-perfil-linha">
-
-                  <span>▣ Avisos de Pedidos</span>
-
-                  <small>Em breve</small>
-
-                </div>
-
-                <button
-                  type="button"
-                  className="pm-perfil-botao-claro"
-                  disabled
-                >
-                  ♧ Gerenciar Credenciais
-                </button>
-
-              </section>
-
-              {/* ÚLTIMOS PEDIDOS */}
-              <section className="pm-perfil-card pm-perfil-secao">
-
-                <div className="pm-perfil-secao-titulo">
-
-                  <h2>◷ Últimos Pedidos</h2>
-
-                  <span className="pm-perfil-tag">
-                    Em breve
-                  </span>
-
-                </div>
-
-                <div className="pm-perfil-sem-dados">
-                  Seu histórico de pedidos será exibido aqui
-                  quando estiver disponível.
-                </div>
-
-              </section>
-
-            </div>
-
-            {/* AJUDA E SUPORTE */}
-            <section className="pm-perfil-card pm-perfil-secao pm-perfil-ajuda">
-
-              <div className="pm-perfil-secao-titulo">
-
-                <div>
-
-                  <h2>Ajuda &amp; Suporte Pastry</h2>
-
-                  <p>
-                    Precisa de assistência? Estamos preparando
-                    nossa central de suporte.
-                  </p>
-
-                </div>
-
-                <span className="pm-perfil-tag">
-                  Em breve
-                </span>
-
-              </div>
-
-              <div className="pm-perfil-ajuda-grid">
-
-                <div>
-
-                  <strong>▣ Problema com Pedido</strong>
-
-                  <p>Acompanhamento e orientações.</p>
-
-                </div>
-
-                <div>
-
-                  <strong>▤ Cobrança e Reembolso</strong>
-
-                  <p>Ajuda com pagamentos.</p>
-
-                </div>
-
-                <div>
-
-                  <strong>♧ Falar com Atendente</strong>
-
-                  <p>Atendimento e suporte.</p>
-
-                </div>
-
-              </div>
-
-            </section>
-
-          </div>
-
-        </div>
-
-      </div>
-    </main>
-  );
+const paths:Record<string,string>={pix:'M12 3l9 9-9 9-9-9z M7 8l5 5 5-5 M7 16l5-5 5 5',cash:'M3 5h18v14H3z M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6 M5 8h2 M17 16h2',wallet:'M3 5h16v14H3z M15 10h6v5h-6z',home:'M3 10l9-7 9 7v11H3z M9 21v-7h6v7',bell:'M5 17h14l-2-4V8a5 5 0 0 0-10 0v5z M10 21h4',ticket:'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4z M12 7v2m0 3v2m0 3v1',card:'M3 5h18v14H3z M3 10h18 M6 15h5',store:'M3 9l2-6h14l2 6v3H3z M5 12v9h14v-9 M9 21v-6h6v6',shield:'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z M9 12l2 2 4-4',help:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M9 9a3 3 0 1 1 4 3c-1 1-1 2-1 3 M12 18h.01',order:'M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8 M8 12h8 M8 16h5',logout:'M10 3H3v18h7 M9 12h12m-4-4 4 4-4 4',arrow:'M9 5l7 7-7 7',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a8 8 0 0 1 16 0v2',copy:'M8 8h13v13H8z M16 8V3H3v13h5',phone:'M7 3H4a1 1 0 0 0-1 1c0 9 8 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-7-7l2-2z',mail:'M3 5h18v14H3z M3 6l9 7 9-7',camera:'M3 7h4l2-3h6l2 3h4v14H3z M12 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8',lock:'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4 M12 15v3',key:'M15 3a6 6 0 1 1-5 10l-7 7v-4l3-3v-3l3-3a6 6 0 0 1 6-4z',check:'M4 12l5 5L20 6',back:'M20 12H4l7-7m-7 7 7 7'};
+function Icon({name}:{name:string}){return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]||paths.help}/></svg>}
+type Pedido={id_pedido:number;numero_pedido:string;loja:string;situacao:string;total:string;criado_em:string;preferencia_pagamento?:string;itens:{nome_produto:string;quantidade:number}[]};
+type Cupom={id_cupom:number;codigo:string;tipo:string;valor:string;pedido_minimo:string;validade:string|null};
+const money=(v:unknown)=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const menu=[['home','Visão geral'],['bell','Notificações'],['ticket','Cupons disponíveis'],['card','Formas de pagamento'],['store','Minhas lojas'],['shield','Dados e segurança'],['help','Central de ajuda']] as const;
+type Tela=typeof menu[number][0];
+export default function MinhaArea({area,onAdmin,onPedidos,onSair,telaInicial="home"}:{telaInicial?: "home"|"help";area:Area;onAdmin:()=>void;onPedidos:()=>void;onSair:()=>void}){
+ const [tela,setTela]=useState<Tela>(telaInicial),[pedidos,setPedidos]=useState<Pedido[]>([]),[cupons,setCupons]=useState<Cupom[]>([]),[erroP,setErroP]=useState(''),[erroC,setErroC]=useState(''),[loading,setLoading]=useState(true),[copiado,setCopiado]=useState('');
+ const [aceitos,setAceitos]=useState<string[]|null>(null),[lojaAtual,setLojaAtual]=useState(''),[erroPagamento,setErroPagamento]=useState(false);
+ useEffect(()=>{let vivo=true;requisicao<{loja:{nome:string};pagamentos:{nome:string}[]}>('/cliente/catalogo').then(r=>{if(vivo){setAceitos(r.pagamentos.map(p=>p.nome));setLojaAtual(r.loja.nome)}}).catch(()=>{if(vivo)setErroPagamento(true)});return()=>{vivo=false}},[]);
+ const [perfil,setPerfil]=useState<{nome:string;email:string|null;telefone:string|null;foto:string|null;tem_senha:number;google_vinculado:number;atualizado_em:string;ativo:number}|null>(null),[nome,setNome]=useState(''),[atual,setAtual]=useState(''),[nova,setNova]=useState(''),[confirmar,setConfirmar]=useState(''),[msg,setMsg]=useState(''),[falha,setFalha]=useState(''),[ocupado,setOcupado]=useState(false),[filtro,setFiltro]=useState('todos'),[busca,setBusca]=useState(''),[categoriaAjuda,setCategoriaAjuda]=useState('Todas');
+ const [telefone,setTelefone]=useState(''),[senhaAberta,setSenhaAberta]=useState(false),[visivel,setVisivel]=useState(false),[confirmacaoTelefone,setConfirmacaoTelefone]=useState(''),[googleToken,setGoogleToken]=useState(''),[googleErro,setGoogleErro]=useState(''),[googleCarregando,setGoogleCarregando]=useState(false),[googleTentativa,setGoogleTentativa]=useState(0),[sairAberto,setSairAberto]=useState(false);
+ const googleRef=useRef<HTMLDivElement>(null);
+ const senhaRef=useRef<HTMLElement>(null);
+ const telefoneAlterado=!!perfil&&telefone.replace(/\D/g,'')!==(perfil.telefone||'').replace(/\D/g,'');
+ const precisaGoogle=tela==='shield'&&!!perfil?.google_vinculado&&!perfil.tem_senha&&(senhaAberta||telefoneAlterado);
+ useEffect(()=>{let vivo=true;requisicao<NonNullable<typeof perfil>>('/cliente/perfil').then(r=>{if(vivo){setPerfil(r);setNome(r.nome);setTelefone(r.telefone||'')}}).catch(()=>{if(vivo)setFalha('Não foi possível consultar o perfil.')});return()=>{vivo=false}},[]);
+ useEffect(()=>{
+   if(!precisaGoogle){setGoogleToken('');return;}
+   let vivo=true;let timer:number|undefined;
+   setGoogleToken('');setGoogleErro('');setGoogleCarregando(true);
+   const clientId=import.meta.env.VITE_GOOGLE_CLIENT_ID;
+   if(!clientId){setGoogleErro('A confirmação Google não está configurada.');setGoogleCarregando(false);return;}
+   requisicao<{nonce:string}>('/cliente/confirmacao-google',{method:'POST'}).then(({nonce})=>{
+     if(!vivo)return;
+     let tentativas=0;
+     const montar=()=>{
+       if(!vivo)return;
+       const g=window.google?.accounts?.id;
+       if(!g||!googleRef.current){if(++tentativas<50){timer=window.setTimeout(montar,200);return;}setGoogleErro('Não foi possível carregar o Google. Reabra a edição do perfil.');setGoogleCarregando(false);return;}
+       const config={client_id:clientId,nonce,callback:({credential}:{credential:string})=>{if(vivo){setGoogleToken(credential);setGoogleErro('')}}};
+       g.initialize(config);googleRef.current.replaceChildren();
+       g.renderButton(googleRef.current,{theme:'outline',size:'large',text:'continue_with',shape:'pill',width:Math.max(200,Math.min(360,googleRef.current.clientWidth||300))});
+       setGoogleCarregando(false);
+     };montar();
+   }).catch(e=>{if(vivo){setGoogleErro(e instanceof Error?e.message:'Falha na confirmação Google.');setGoogleCarregando(false)}});
+   return()=>{vivo=false;if(timer!==undefined)window.clearTimeout(timer)};
+ },[precisaGoogle,googleTentativa]);
+ useEffect(()=>{if(!sairAberto)return;const fechar=(e:KeyboardEvent)=>{if(e.key==='Escape')setSairAberto(false)};window.addEventListener('keydown',fechar);return()=>window.removeEventListener('keydown',fechar)},[sairAberto]);
+ const salvarPerfil=async(senha=false)=>{
+   if(!perfil||ocupado)return;setMsg('');setFalha('');
+   if(senha&&(nova!==confirmar||nova.length<8)){setFalha('Informe uma senha de pelo menos 8 caracteres e confirme-a.');return;}
+   const tel=telefone.replace(/\D/g,'');
+   if(!senha&&telefoneAlterado&&tel&&!/^[1-9]\d{9,10}$/.test(tel)){setFalha('Informe um telefone brasileiro com DDD (10 ou 11 dígitos).');return;}
+   if((senha||telefoneAlterado)&&!perfil.tem_senha&&!googleToken){setFalha('Confirme sua identidade com o Google antes de continuar.');return;}
+   setOcupado(true);
+   try{
+     await requisicao(senha?'/cliente/senha':'/cliente/perfil',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(senha?{atual,nova,googleToken}:{nome,...(telefoneAlterado?{telefone:tel||null,atual:confirmacaoTelefone,googleToken}:{})})});
+     if(senha){setAtual('');setNova('');setConfirmar('');setSenhaAberta(false);setVisivel(false);setConfirmacaoTelefone('');setPerfil(p=>p?{...p,tem_senha:1}:p);setMsg('Senha salva. As outras sessões foram encerradas.');}
+     else{setPerfil(p=>p?{...p,nome:nome.trim(),telefone:tel||null}:p);setConfirmacaoTelefone('');setMsg('Informações atualizadas.');}
+     try{const r=await requisicao<NonNullable<typeof perfil>>('/cliente/perfil');setPerfil(r);if(!senha){setNome(r.nome);setTelefone(r.telefone||'')}}catch{/* alteração já confirmada */}
+   }catch(e){setFalha(e instanceof Error?e.message:'Não foi possível salvar.')}finally{setOcupado(false);if(precisaGoogle){setGoogleToken('');setGoogleTentativa(t=>t+1)}}
+ };
+ const usuario=(perfil||area.usuario) as Area['usuario']&{telefone?:string;foto?:string|null};
+ useEffect(()=>{let ativo=true;Promise.allSettled([requisicao<Pedido[]>('/cliente/pedidos').then(r=>{if(ativo)setPedidos(r)}).catch(()=>{if(ativo)setErroP('Não foi possível carregar os pedidos.')}),requisicao<{cupons?:Cupom[]}>('/cliente/inicio').then(r=>{if(ativo)setCupons(r.cupons||[])}).catch(()=>{if(ativo)setErroC('Não foi possível carregar os cupons.')})]).finally(()=>{if(ativo)setLoading(false)});return()=>{ativo=false}},[area.usuario]);
+ const concluidos=pedidos.filter(p=>p.situacao==='concluido');const ativos=pedidos.filter(p=>!['concluido','cancelado'].includes(p.situacao));
+ const status:Record<string,string>={pendente:'Pendente',confirmado:'Confirmado',preparando:'Em preparo',pronto:'Pronto para retirada',concluido:'Concluído',cancelado:'Cancelado'};
+ const titulo=(icon:string,nome:string)=><h2><span className="mp-icon"><Icon name={icon}/></span>{nome}</h2>;
+ const ir=(t:Tela)=>{setTela(t);if(t!=='shield'){setSenhaAberta(false);setAtual('');setNova('');setConfirmar('');setConfirmacaoTelefone('');setMsg('');setFalha('')}};
+ const lojas=<section className="mp-card">{titulo('store','Minhas lojas e gestão de negócio')}{area.estabelecimentos.length?area.estabelecimentos.map(l=><div className="mp-line" key={l.id_loja}><div><strong>{l.nome}</strong><p>{[l.cidade,l.estado].filter(Boolean).join(' / ')}</p></div><button className="mp-primary" onClick={onAdmin}>Administrar</button></div>):<p>Você ainda não possui uma loja cadastrada.</p>}</section>;
+ const ofertas=<section className="mp-card">{titulo('ticket','Cupons disponíveis')}<p>Ofertas exclusivas da loja atual.</p>{erroC?<p role="alert">{erroC}</p>:loading?<p>Carregando...</p>:!cupons.length?<p>Nenhum cupom disponível.</p>:<div className="mp-coupons">{cupons.map(c=><article key={c.id_cupom}><small>CUPOM EXCLUSIVO</small><h3>{c.tipo==='percentual'?`${Number(c.valor)}%`:money(c.valor)} OFF</h3><p>{Number(c.pedido_minimo)>0?`Pedido mínimo: ${money(c.pedido_minimo)}`:'Sem pedido mínimo'}</p><p>{c.validade?`Válido até ${c.validade.split('-').reverse().join('/')}`:'Sem validade definida'}</p><div><b>{c.codigo}</b><button onClick={async()=>{try{await navigator.clipboard.writeText(c.codigo);setCopiado(c.codigo)}catch{setCopiado('erro')}}}>{copiado===c.codigo?'Copiado!':'Copiar'}</button></div></article>)}</div>}{copiado==='erro'&&<p role="alert">Não foi possível copiar. Selecione o código manualmente.</p>}</section>;
+ const dados=<section className="mp-card">{titulo('shield','Meus dados e segurança')}<div className="mp-line"><span>Nome</span><strong>{usuario.nome}</strong></div><div className="mp-line"><span>E-mail</span><strong>{usuario.email||'Não informado'}</strong></div><div className="mp-line"><span>Telefone</span><strong>{usuario.telefone||'Não informado'}</strong></div><button className="mp-soft" onClick={()=>ir('shield')}>Editar perfil</button></section>;
+ const ultimos=<section className="mp-card">{titulo('order','Últimos pedidos')}{erroP?<p role="alert">{erroP}</p>:loading?<p>Carregando...</p>:!pedidos.length?<p>Nenhum pedido registrado.</p>:pedidos.slice(0,3).map(p=><div className="mp-order" key={p.id_pedido}><div className="mp-line"><strong>#{p.numero_pedido}</strong><small>{status[p.situacao]||p.situacao}</small></div><p>{p.itens.map(i=>`${i.quantidade}× ${i.nome_produto}`).join(' · ')}</p><b>{money(p.total)}</b></div>)}<button className="mp-soft" onClick={onPedidos}>Ver histórico e repetir pedidos <Icon name="arrow"/></button></section>;
+ const metodos=[['pix','Pix','Transferência instantânea. Confira a chave e o valor com a loja.'],['card','Cartão de crédito','Pagamento com cartão, conforme as condições do estabelecimento.'],['card','Cartão de débito','Pagamento à vista com cartão de débito.'],['cash','Dinheiro','Pagamento presencial na retirada. Informe se precisar de troco.'],['wallet','Outros métodos','Outras opções cadastradas pelo estabelecimento.']];
+ const faq=(items:string[][])=><div className="mp-faq">{items.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>;
+ const banner=(icon:string,title:string,desc:string)=><header className="mp-banner"><span className="mp-icon"><Icon name={icon}/></span><div><small>CENTRAL DA CONTA</small><h2>{title}</h2><p>{desc}</p></div></header>;
+ const pagamentos=<section className="mp-card mp-pay-summary">{titulo('card','Formas de pagamento')}<div className="mp-methods">{metodos.slice(0,4).map(([i,n])=><span key={n}><Icon name={i}/>{n}</span>)}</div><button className="mp-soft" onClick={()=>ir('card')}>Ver métodos e condições <Icon name="arrow"/></button></section>;
+ const pagamentoDetalhe=<>{banner('card','Formas de pagamento','Conheça os métodos previstos no Pastry Menu e confira as opções da loja.')}<section className="mp-card">{titulo('card','Métodos do site')}<p>Estas são as categorias de pagamento cadastráveis no sistema, não uma garantia de pagamento online.</p><div className="mp-method-grid">{metodos.map(([i,n,d])=><article key={n}><span className="mp-icon"><Icon name={i}/></span><div><h3>{n}</h3><p>{d}</p></div></article>)}</div></section><section className="mp-card mp-accepted">{titulo('store',lojaAtual||'Métodos aceitos na loja')}{erroPagamento?<p>Não foi possível consultar a loja.</p>:aceitos===null?<p>Carregando...</p>:aceitos.length?<div className="mp-methods">{aceitos.map(n=><span key={n}>{n}</span>)}</div>:<p>Nenhum método informado pela loja.</p>}</section><section className="mp-card">{titulo('order','Preferências dos pedidos anteriores')}{erroP?<p>{erroP}</p>:loading?<p>Carregando...</p>:pedidos.length?pedidos.slice(0,6).map(p=><div className="mp-line" key={p.id_pedido}><div><strong>#{p.numero_pedido}</strong><p>{({pix:'Pix',credito:'Crédito',debito:'Débito',dinheiro:'Dinheiro',outro:'Outro'} as Record<string,string>)[p.preferencia_pagamento||'']||'Não informado'}</p></div><strong>{money(p.total)}</strong></div>):<p>Nenhum pedido registrado.</p>}<button className="mp-soft" onClick={onPedidos}>Consultar pedidos</button></section><section className="mp-card">{titulo('shield','Segurança e dúvidas')}{faq([['Meus cartões ficam salvos?','Esta página não armazena cartões nem solicita dados bancários.'],['Posso usar qualquer método?','A loja define quais métodos aceita. Confira as condições antes de finalizar.'],['Como confirmar um pagamento?','Consulte o pedido e fale com o estabelecimento. A preferência registrada não comprova pagamento.']])}</section></>;
+ const perguntas=[['Pedidos','Como repetir um pedido?','Abra Meus pedidos e selecione Pedir novamente. Os itens serão conferidos com o cardápio atual.'],['Pedidos','Quando posso retirar meu pedido?','Aguarde a situação Pronto para retirada e confira o endereço da loja.'],['Pedidos','Como cancelar ou corrigir um pedido?','Entre em contato com a loja pelos detalhes do pedido.'],['Pagamentos','Como solicitar reembolso?','Fale com o estabelecimento e informe o número do pedido e o pagamento realizado.'],['Pagamentos','Quais métodos posso utilizar?','Consulte Formas de pagamento e as opções aceitas pela loja.'],['Cupons','Por que meu cupom não funciona?','Confira validade, pedido mínimo, limite de usos e estabelecimento.'],['Conta','Como alterar minha senha?','Abra Editar perfil. Altere sua senha com a senha atual ou cadastre a primeira senha confirmando a conta Google vinculada.'],['Conta','Como alterar meu telefone ou e-mail?','O telefone de contato pode ser atualizado após confirmar sua identidade. A alteração do e-mail ainda exige uma verificação não disponível.']];
+ const ajuda=<>{banner('help','Central de ajuda','Encontre respostas e saiba como resolver problemas com sua conta ou pedidos.')}<section className="mp-card mp-help-search">{titulo('help','Como podemos ajudar?')}<input aria-label="Pesquisar dúvidas" placeholder="Pesquise uma dúvida..." value={busca} onChange={e=>setBusca(e.target.value)}/><div className="mp-filter">{['Todas','Pedidos','Pagamentos','Cupons','Conta'].map(c=><button key={c} className={categoriaAjuda===c?'active':''} onClick={()=>setCategoriaAjuda(c)}>{c}</button>)}</div>{faq(perguntas.filter(([c,q,a])=>(categoriaAjuda==='Todas'||c===categoriaAjuda)&&`${q} ${a}`.toLowerCase().includes(busca.toLowerCase())).map(([,q,a])=>[q,a]))}{!perguntas.some(([c,q,a])=>(categoriaAjuda==='Todas'||c===categoriaAjuda)&&`${q} ${a}`.toLowerCase().includes(busca.toLowerCase()))&&<p>Nenhuma dúvida encontrada.</p>}</section><section className="mp-card">{titulo('order','Precisa de atendimento?')}<div className="mp-method-grid">{[['order','Problemas com pedidos','Consulte os detalhes e o contato da loja.',onPedidos],['card','Cobranças e reembolsos','Confira seus pedidos e fale com a loja.',onPedidos],['ticket','Cupons e ofertas','Consulte as condições das ofertas.',()=>ir('ticket')],['shield','Minha conta','Gerencie seus dados e senha.',()=>ir('shield')]].map(([i,n,d,acao])=><button className="mp-help-link" key={String(n)} onClick={acao as ()=>void}><span className="mp-icon"><Icon name={String(i)}/></span><span><strong>{String(n)}</strong><small>{String(d)}</small></span><Icon name="arrow"/></button>)}</div></section></>;
+ const fotoPerfil=async(file:File|null)=>{setFalha('');setMsg('');setOcupado(true);try{const r=await requisicao<{foto:string|null}>('/cliente/foto',{method:file?'POST':'DELETE',...(file?{headers:{'Content-Type':file.type},body:file}:{})});setPerfil(p=>p?{...p,foto:r.foto}:p);setMsg('Foto atualizada.')}catch(e){setFalha(e instanceof Error?e.message:'Não foi possível atualizar a foto.')}finally{setOcupado(false)}};
+ const abrirSenha=()=>{setSenhaAberta(v=>!v);setMsg('');setFalha('');if(!senhaAberta)requestAnimationFrame(()=>senhaRef.current?.scrollIntoView({behavior:'smooth',block:'nearest'}));};
+ const seguranca=<div className="mp-profile-editor mp-pe-v2">
+  <header className="mp-pe-head"><div><button type="button" className="mp-pe-back" onClick={()=>ir('home')}><Icon name="back"/> Voltar à visão geral</button><small>MINHA CONTA / PERFIL</small><h2>Editar perfil</h2><p>Atualize seus dados e mantenha sua conta segura.</p></div><span className="mp-pe-head-icon"><Icon name="user"/></span></header>
+  <div className="mp-pe-grid">
+   <div className="mp-pe-main">
+    <section className="mp-card mp-pe-photo"><div className="mp-photo-preview">{usuario.foto&&(usuario.foto.startsWith('https://')||usuario.foto.startsWith('/api/imagens-loja/'))?<img src={usuario.foto} alt="Foto de perfil" referrerPolicy="no-referrer"/>:<span>{usuario.nome.slice(0,1).toUpperCase()}</span>}</div><div className="mp-pe-photo-text"><h2>Foto de perfil</h2><p>Personalize a imagem da sua conta.</p><div className="mp-pe-photo-actions"><label className="mp-pe-upload"><Icon name="camera"/> Escolher foto<input type="file" accept="image/png,image/jpeg,image/webp" disabled={ocupado||!perfil} onChange={e=>{const f=e.target.files?.[0];if(f)void fotoPerfil(f);e.target.value=''}}/></label><button type="button" className="mp-pe-outline" disabled={ocupado||!perfil||!usuario.foto} onClick={()=>void fotoPerfil(null)}>Remover</button></div><small>PNG, JPEG ou WebP · Até 5 MB · A foto é salva imediatamente.</small></div></section>
+    <section className="mp-card mp-pe-data">{titulo('user','Informações pessoais')}<p>Confira os dados usados para identificar sua conta e entrar em contato com você.</p><form id="mp-form-perfil" className="mp-edit mp-pe-form" onSubmit={e=>{e.preventDefault();void salvarPerfil()}}><label className="mp-pe-wide">Nome completo<span className="mp-pe-field"><Icon name="user"/><input required maxLength={120} autoComplete="name" value={nome} onChange={e=>setNome(e.target.value)}/></span></label><label>E-mail<span className="mp-pe-field readonly"><Icon name="mail"/><input readOnly value={usuario.email||'Não informado'}/><Icon name="lock"/></span><small>Alteração disponível após integração de verificação.</small></label><label>Telefone de contato<span className="mp-pe-field"><Icon name="phone"/><input type="tel" autoComplete="tel-national" placeholder="(00) 00000-0000" maxLength={16} value={telefone} onChange={e=>setTelefone(e.target.value)}/></span><small>DDD + número. Não confirma a titularidade do telefone.</small></label>{telefoneAlterado&&!!perfil?.tem_senha&&<label className="mp-pe-wide">Confirme sua senha para alterar o telefone<span className="mp-pe-field"><Icon name="lock"/><input type="password" autoComplete="current-password" required value={confirmacaoTelefone} onChange={e=>setConfirmacaoTelefone(e.target.value)}/></span></label>}</form></section>
+    {senhaAberta&&<section ref={senhaRef} className="mp-card mp-pe-password">{titulo('key',perfil?.tem_senha?'Alterar senha':'Cadastrar senha')}<p>{perfil?.tem_senha?'Informe a senha atual e escolha uma nova.':'Confirme a conta Google vinculada para criar sua primeira senha.'}</p><form className="mp-edit mp-pe-form" onSubmit={e=>{e.preventDefault();void salvarPerfil(true)}}>{!!perfil?.tem_senha&&<label className="mp-pe-wide">Senha atual<span className="mp-pe-field"><Icon name="lock"/><input type={visivel?'text':'password'} autoComplete="current-password" required maxLength={128} value={atual} onChange={e=>setAtual(e.target.value)}/></span></label>}<label>Nova senha<span className="mp-pe-field"><Icon name="key"/><input type={visivel?'text':'password'} autoComplete="new-password" minLength={8} maxLength={128} required value={nova} onChange={e=>setNova(e.target.value)}/></span></label><label>Confirmar nova senha<span className="mp-pe-field"><Icon name="lock"/><input type={visivel?'text':'password'} autoComplete="new-password" minLength={8} maxLength={128} required value={confirmar} onChange={e=>setConfirmar(e.target.value)}/></span></label><div className="mp-pe-wide mp-pe-pass-note"><label className="mp-pe-checkbox"><input type="checkbox" checked={visivel} onChange={e=>setVisivel(e.target.checked)}/> Mostrar senhas</label><small>Use ao menos 8 caracteres. Não reutilize senhas de outros sites.</small></div><div className="mp-pe-wide mp-pe-inline-actions"><button type="button" className="mp-pe-outline" onClick={()=>{setSenhaAberta(false);setAtual('');setNova('');setConfirmar('');setVisivel(false)}}>Cancelar</button><button type="submit" className="mp-primary" disabled={ocupado||!perfil||(!perfil.tem_senha&&!googleToken)}>{ocupado?'Salvando...':perfil?.tem_senha?'Alterar senha':'Cadastrar senha'}</button></div></form></section>}
+    {precisaGoogle&&<section className="mp-card mp-pe-google">{titulo('shield','Confirme sua identidade')}<p>Use a mesma conta Google vinculada ao seu perfil para autorizar a alteração.</p><div ref={googleRef}/>{googleCarregando&&<p>Carregando confirmação...</p>}{googleToken&&<p className="mp-pe-ok"><Icon name="check"/> Credencial recebida. A validação será concluída ao salvar.</p>}{googleErro&&<p role="alert">{googleErro}</p>}<button className="mp-pe-outline" type="button" disabled={ocupado||googleCarregando} onClick={()=>setGoogleTentativa(t=>t+1)}>Renovar confirmação</button></section>}
+   </div>
+   <aside className="mp-pe-side"><section className="mp-card mp-pe-security">{titulo('shield','Segurança da conta')}<div className="mp-pe-security-status"><Icon name="key"/><div><strong>Senha de acesso</strong><p>{perfil?.tem_senha?'Senha cadastrada':perfil?'Sem senha cadastrada':'Consultando...'}</p></div></div><div className="mp-pe-security-status"><span className="mp-pe-g">G</span><div><strong>Conta Google</strong><p>{perfil?perfil.google_vinculado?'Vinculada':'Não vinculada':'Consultando...'}</p></div></div><div className="mp-pe-security-status"><Icon name="user"/><div><strong>Situação da conta</strong><p>{perfil?perfil.ativo?'Ativa':'Inativa':'Consultando...'}</p></div></div><small>Última atualização</small><strong className="mp-pe-date">{perfil?.atualizado_em?new Date(perfil.atualizado_em).toLocaleString('pt-BR'):'—'}</strong></section>
+   <section className="mp-pe-warning"><span className="mp-icon"><Icon name="shield"/></span><h3>Avisos de segurança</h3><p>Nunca compartilhe sua senha ou códigos de confirmação.</p><ul><li>A troca de senha encerra as outras sessões.</li><li>Alterar o telefone exige confirmação da sua conta.</li><li>O novo número é apenas um contato, não um telefone verificado por SMS.</li><li>Encerre a sessão ao usar um dispositivo compartilhado.</li></ul><button type="button" className="mp-pe-outline" onClick={()=>ir('help')}>Central de ajuda <Icon name="arrow"/></button></section></aside>
+  </div>
+  {msg&&<p className="mp-feedback" role="status">{msg}</p>}{falha&&<p className="mp-feedback error" role="alert">{falha}</p>}
+  <footer className="mp-pe-footer"><div className="mp-pe-footer-copy"><strong>Gerencie seu perfil</strong><small>Confira as informações antes de salvar.</small></div><div className="mp-pe-footer-actions"><button type="button" className="mp-pe-logout" disabled={ocupado} onClick={()=>setSairAberto(true)}><Icon name="logout"/> Sair da conta</button><button type="button" className="mp-pe-outline" disabled={ocupado||!perfil||(!perfil.tem_senha&&!perfil.google_vinculado)} aria-expanded={senhaAberta} onClick={abrirSenha}><Icon name="key"/> {perfil?.tem_senha?'Editar senha':'Cadastrar senha'}</button><button form="mp-form-perfil" type="submit" className="mp-primary" disabled={ocupado||!perfil||(telefoneAlterado&&!perfil.tem_senha&&!googleToken)}><Icon name="check"/> {ocupado?'Salvando...':'Salvar informações'}</button></div></footer>
+  {sairAberto&&<div className="mp-pe-overlay" onClick={()=>setSairAberto(false)}><section className="mp-pe-dialog" role="dialog" aria-modal="true" aria-labelledby="mp-sair-title" onClick={e=>e.stopPropagation()}><span className="mp-icon"><Icon name="logout"/></span><h2 id="mp-sair-title">Sair da conta?</h2><p>Você precisará entrar novamente para acessar seus pedidos e dados.</p><div className="mp-pe-inline-actions"><button autoFocus type="button" className="mp-pe-outline" onClick={()=>setSairAberto(false)}>Cancelar</button><button type="button" className="mp-primary" onClick={onSair}>Sair da conta</button></div></section></div>}
+ </div>;
+ const notificacoes=<>{banner('bell','Central de notificações','Acompanhe a situação atual dos seus pedidos em um só lugar.')}<div className="mp-not-stats">{[['Todos',pedidos.length],['Em andamento',ativos.length],['Prontos',pedidos.filter(p=>p.situacao==='pronto').length]].map(([n,v])=><section className="mp-card" key={n}><small>{n}</small><h2>{loading||erroP?'—':v}</h2></section>)}</div><section className="mp-card">{titulo('bell','Atualizações dos pedidos')}<div className="mp-filter">{[['todos','Todos'],['ativos','Em andamento'],['pronto','Prontos'],['concluido','Concluídos'],['cancelado','Cancelados']].map(([v,n])=><button key={v} className={filtro===v?'active':''} onClick={()=>setFiltro(v)}>{n}</button>)}</div>{erroP?<p role="alert">{erroP}</p>:loading?<p>Carregando...</p>:<div className="mp-not-list">{pedidos.filter(p=>filtro==='todos'||(filtro==='ativos'?ativos.includes(p):p.situacao===filtro)).map(p=><article key={p.id_pedido}><span className="mp-icon"><Icon name="order"/></span><div><small>{p.loja}</small><h3>Pedido #{p.numero_pedido} · {status[p.situacao]||p.situacao}</h3><p>{p.situacao==='pronto'?'Seu pedido está pronto para retirada.':p.situacao==='preparando'?'A cozinha está preparando seu pedido.':'Consulte os detalhes no histórico.'}</p><small>Pedido realizado em {new Date(p.criado_em).toLocaleString('pt-BR')}</small></div><button className="mp-soft" onClick={onPedidos}>Ver pedidos</button></article>)}{!pedidos.some(p=>filtro==='todos'||(filtro==='ativos'?ativos.includes(p):p.situacao===filtro))&&<p>Nenhuma atualização nesta categoria.</p>}</div>}</section></>;
+ const complemento=tela==='shield'?null:tela==='ticket'?<section className="mp-card">{titulo('help','Como funcionam os cupons')}{faq([['Onde posso usar?','Somente no estabelecimento que criou o cupom.'],['Quais são as condições?','Confira o valor mínimo, a validade e a disponibilidade.'],['Como aplicar?','Copie o código. A aplicação na finalização depende da integração do checkout.']])}</section>:tela==='store'?<section className="mp-card">{titulo('store','Gestão do estabelecimento')}<div className="mp-method-grid">{[['Cardápio','Gerencie produtos, categorias e adicionais.'],['Operação','Configure horários e retirada.'],['Cupons','Crie ofertas exclusivas.'],['Avaliações','Consulte comentários e respostas.']].map(([n,d])=><article key={n}><span className="mp-icon"><Icon name="store"/></span><div><h3>{n}</h3><p>{d}</p></div></article>)}</div></section>:null;
+ return <main className="mp-page"><header className="mp-heading"><small>MINHA CONTA</small><h1>Painel do perfil</h1><p>Gerencie seus pedidos, ofertas e estabelecimentos.</p></header><div className="mp-layout"><aside><section className="mp-card mp-profile"><div className="mp-person">{(usuario.foto?.startsWith('https://')||usuario.foto?.startsWith('/api/imagens-loja/'))?<img src={usuario.foto} alt="" referrerPolicy="no-referrer"/>:<span className="mp-avatar">{usuario.nome.slice(0,1).toUpperCase()}</span>}<div><h2>{usuario.nome}</h2><p>{usuario.email}</p></div></div><div className="mp-stats"><div><b>{loading||erroP?'—':pedidos.length}</b><small>Pedidos</small></div><div><b>{loading||erroP?'—':concluidos.length}</b><small>Concluídos</small></div><div><b>{area.estabelecimentos.length}</b><small>Lojas</small></div></div><div className="mp-actions"><button className="mp-soft" onClick={()=>ir('shield')}><Icon name="user"/> Editar perfil</button></div></section><nav className="mp-nav" aria-label="Navegação da conta"><small>NAVEGAÇÃO DA CONTA</small>{menu.filter(([id])=>id!=='shield'&&id!=='ticket').map(([id,label])=><button key={id} aria-current={tela===id?'page':undefined} className={tela===id?'active':''} onClick={()=>ir(id)}><span className="mp-icon"><Icon name={id}/></span>{label}<Icon name="arrow"/></button>)}</nav></aside><div className="mp-content">{tela==='home'?<>{lojas}<div className="mp-grid">{dados}{pagamentos}</div>{ofertas}{ultimos}<section className="mp-card">{titulo('help','Precisa de ajuda?')}<button className="mp-soft" onClick={()=>ir('help')}>Abrir central de ajuda <Icon name="arrow"/></button></section></>:tela==='store'?lojas:tela==='ticket'?ofertas:tela==='shield'?seguranca:tela==='card'?pagamentoDetalhe:tela==='help'?ajuda:notificacoes}{complemento}</div></div></main>
 }

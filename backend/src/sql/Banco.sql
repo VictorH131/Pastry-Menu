@@ -962,4 +962,30 @@ SET e.ativo = IF(h.aberto = TRUE
     AND h.horario_fechamento > TIME(@agora_brasilia), TRUE, FALSE)
 WHERE e.id_loja = 1 AND e.abertura_automatica = TRUE;
 
+UPDATE pedidos p JOIN usuarios u ON u.id_usu = 1
+SET p.id_usu = u.id_usu, p.nome_cliente = u.nome, p.celular_cliente = u.telefone
+WHERE p.id_loja = 1 AND p.id_pedido IN (1,2,3,5,10,17,26,33,38,51,65)
+AND p.numero_pedido = LPAD(p.id_pedido,6,'0');
+UPDATE avaliacoes a JOIN pedidos p ON p.id_pedido = a.id_pedido AND p.id_loja = a.id_loja
+SET a.id_usu = p.id_usu
+WHERE p.id_loja = 1 AND p.id_usu = 1 AND p.id_pedido IN (1,2,3,5,10,17,26,33,38,51,65) AND p.numero_pedido = LPAD(p.id_pedido,6,'0');
+UPDATE historico_situacoes_pedido h JOIN pedidos p ON p.id_pedido = h.id_pedido
+SET h.id_usu = p.id_usu
+WHERE p.id_loja = 1 AND p.id_usu = 1 AND p.id_pedido IN (1,2,3,5,10,17,26,33,38,51,65) AND p.numero_pedido = LPAD(p.id_pedido,6,'0') AND h.situacao_anterior IS NULL AND h.situacao_nova = 'pendente';
+SELECT situacao, COUNT(*) AS quantidade FROM pedidos WHERE id_usu = 1 GROUP BY situacao;
+
+
+-- Exclusivamente para banco de desenvolvimento com os dados de teste enviados.
+START TRANSACTION;
+UPDATE pedidos p JOIN usuarios u ON u.id_usu = 1
+SET p.id_usu = u.id_usu, p.nome_cliente = u.nome, p.celular_cliente = u.telefone
+WHERE p.id_loja = 1 AND p.id_pedido IN (1,2,3,5,10,17,26,33,38,51,65)
+AND p.numero_pedido = LPAD(p.id_pedido,6,'0');
+UPDATE avaliacoes a JOIN pedidos p ON p.id_pedido = a.id_pedido AND p.id_loja = a.id_loja
+SET a.id_usu = p.id_usu
+WHERE p.id_loja = 1 AND p.id_usu = 1 AND p.id_pedido IN (1,2,3,5,10,17,26,33,38,51,65) AND p.numero_pedido = LPAD(p.id_pedido,6,'0');
+UPDATE historico_situacoes_pedido h JOIN pedidos p ON p.id_pedido = h.id_pedido
+SET h.id_usu = p.id_usu
+WHERE p.id_loja = 1 AND p.id_usu = 1 AND p.id_pedido IN (1,2,3,5,10,17,26,33,38,51,65) AND p.numero_pedido = LPAD(p.id_pedido,6,'0') AND h.situacao_anterior IS NULL AND h.situacao_nova = 'pendente';
 COMMIT;
+SELECT situacao, COUNT(*) AS quantidade FROM pedidos WHERE id_usu = 1 GROUP BY situacao;
