@@ -315,7 +315,7 @@ export default function App() {
 
       )}
 
-      <Footer onHome={() => setPagina('inicio')} onCatalogo={() => setPagina('catalogo')} />
+      <Footer onHome={() => setPagina('inicio')} onCatalogo={() => setPagina('catalogo')} onAjuda={() => void abrirArea("help")} />
 
       <NotificationModal />
 

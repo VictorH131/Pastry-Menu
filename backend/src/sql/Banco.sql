@@ -1,3 +1,4 @@
+-- Dados fictícios para banco vazio de desenvolvimento. As imagens devem existir no frontend.
 USE pastry_menu;
 START TRANSACTION;
 -- USUARIOS
@@ -67,7 +68,7 @@ INSERT INTO estabelecimentos (
     'Itapira',
     'SP',
     TRUE,
-    FALSE,
+    TRUE,
     FALSE,
     TRUE,
     NULL,
@@ -91,31 +92,31 @@ INSERT INTO produtos (
     nome, descricao, preco_base,
     caminho_imagem, disponivel, adicionais
 ) VALUES
-(1, 1, 1, 'Pastel de Carne', 'Carne moída temperada.', 12.00, NULL, TRUE, TRUE),
-(2, 1, 1, 'Pastel de Queijo', 'Queijo muçarela derretido.', 11.00, NULL, TRUE, TRUE),
-(3, 1, 1, 'Pastel de Frango', 'Frango desfiado temperado.', 12.00, NULL, TRUE, TRUE),
-(4, 1, 1, 'Pastel de Pizza', 'Muçarela, tomate e orégano.', 13.00, NULL, TRUE, TRUE),
-(5, 1, 1, 'Pastel de Presunto e Queijo', 'Presunto e muçarela.', 13.00, NULL, TRUE, TRUE),
-(6, 1, 1, 'Pastel de Calabresa', 'Calabresa acebolada.', 13.00, NULL, TRUE, TRUE),
-(7, 1, 2, 'Pastel de Frango com Catupiry', 'Frango com requeijão cremoso.', 16.00, NULL, TRUE, TRUE),
-(8, 1, 2, 'Pastel de Carne com Queijo', 'Carne moída com muçarela.', 15.00, NULL, TRUE, TRUE),
-(9, 1, 2, 'Pastel de Bacon', 'Bacon crocante com muçarela.', 17.00, NULL, TRUE, TRUE),
-(10, 1, 2, 'Pastel de Quatro Queijos', 'Combinação de quatro queijos.', 18.00, NULL, TRUE, TRUE),
-(11, 1, 2, 'Pastel Estrela', 'Carne, bacon, queijo, ovo e tomate.', 22.00, NULL, TRUE, TRUE),
-(12, 1, 2, 'Pastel de Costela', 'Costela bovina desfiada.', 20.00, NULL, FALSE, TRUE),
-(13, 1, 3, 'Pastel de Chocolate', 'Chocolate ao leite derretido.', 12.00, NULL, TRUE, TRUE),
-(14, 1, 3, 'Pastel de Banana', 'Banana com açúcar e canela.', 11.00, NULL, TRUE, TRUE),
-(15, 1, 3, 'Pastel Romeu e Julieta', 'Goiabada com queijo.', 13.00, NULL, TRUE, TRUE),
-(16, 1, 3, 'Pastel de Doce de Leite', 'Recheio cremoso de doce de leite.', 13.00, NULL, TRUE, TRUE),
-(17, 1, 4, 'Batata Frita', 'Porção de batatas fritas crocantes.', 22.00, NULL, TRUE, TRUE),
-(18, 1, 4, 'Batata com Bacon e Cheddar', 'Batata frita com bacon e cheddar.', 32.00, NULL, TRUE, TRUE),
-(19, 1, 4, 'Mini Pastéis', 'Porção com 10 mini pastéis.', 35.00, NULL, TRUE, TRUE),
-(20, 1, 4, 'Mandioca Frita', 'Porção de mandioca frita.', 25.00, NULL, TRUE, TRUE),
-(21, 1, 5, 'Coca-Cola 350 ml', 'Refrigerante em lata.', 6.00, NULL, TRUE, FALSE),
-(22, 1, 5, 'Guaraná Antarctica 350 ml', 'Refrigerante em lata.', 6.00, NULL, TRUE, FALSE),
-(23, 1, 5, 'Coca-Cola 2 Litros', 'Refrigerante de dois litros.', 14.00, NULL, TRUE, FALSE),
-(24, 1, 5, 'Suco de Laranja', 'Suco natural de laranja 500 ml.', 10.00, NULL, TRUE, FALSE),
-(25, 1, 5, 'Água Mineral', 'Água mineral sem gás 500 ml.', 3.50, NULL, TRUE, FALSE);
+(1, 1, 1, 'Pastel de Carne', 'Carne moída temperada.', 12.00, 'lojas/pastelaria-estrela/produtos/pastel-de-carne.webp', TRUE, TRUE),
+(2, 1, 1, 'Pastel de Queijo', 'Queijo muçarela derretido.', 11.00, 'lojas/pastelaria-estrela/produtos/pastel-de-queijo.webp', TRUE, TRUE),
+(3, 1, 1, 'Pastel de Frango', 'Frango desfiado temperado.', 12.00, 'lojas/pastelaria-estrela/produtos/pastel-de-frango.webp', TRUE, TRUE),
+(4, 1, 1, 'Pastel de Pizza', 'Muçarela, tomate e orégano.', 13.00, 'lojas/pastelaria-estrela/produtos/pastel-de-pizza.webp', TRUE, TRUE),
+(5, 1, 1, 'Pastel de Presunto e Queijo', 'Presunto e muçarela.', 13.00, 'lojas/pastelaria-estrela/produtos/pastel-de-presunto-e-queijo.webp', TRUE, TRUE),
+(6, 1, 1, 'Pastel de Calabresa', 'Calabresa acebolada.', 13.00, 'lojas/pastelaria-estrela/produtos/pastel-de-calabresa.webp', TRUE, TRUE),
+(7, 1, 2, 'Pastel de Frango com Catupiry', 'Frango com requeijão cremoso.', 16.00, 'lojas/pastelaria-estrela/produtos/pastel-de-frango-com-catupiry.webp', TRUE, TRUE),
+(8, 1, 2, 'Pastel de Carne com Queijo', 'Carne moída com muçarela.', 15.00, 'lojas/pastelaria-estrela/produtos/pastel-de-carne-com-queijo.webp', TRUE, TRUE),
+(9, 1, 2, 'Pastel de Bacon', 'Bacon crocante com muçarela.', 17.00, 'lojas/pastelaria-estrela/produtos/pastel-de-bacon.webp', TRUE, TRUE),
+(10, 1, 2, 'Pastel de Quatro Queijos', 'Combinação de quatro queijos.', 18.00, 'lojas/pastelaria-estrela/produtos/pastel-de-quatro-queijos.webp', TRUE, TRUE),
+(11, 1, 2, 'Pastel Estrela', 'Carne, bacon, queijo, ovo e tomate.', 22.00, 'lojas/pastelaria-estrela/produtos/pastel-estrela.webp', TRUE, TRUE),
+(12, 1, 2, 'Pastel de Costela', 'Costela bovina desfiada.', 20.00, 'lojas/pastelaria-estrela/produtos/pastel-de-costela.webp', FALSE, TRUE),
+(13, 1, 3, 'Pastel de Chocolate', 'Chocolate ao leite derretido.', 12.00, 'lojas/pastelaria-estrela/produtos/pastel-de-chocolate.webp', TRUE, TRUE),
+(14, 1, 3, 'Pastel de Banana', 'Banana com açúcar e canela.', 11.00, 'lojas/pastelaria-estrela/produtos/pastel-de-banana.webp', TRUE, TRUE),
+(15, 1, 3, 'Pastel Romeu e Julieta', 'Goiabada com queijo.', 13.00, 'lojas/pastelaria-estrela/produtos/pastel-romeu-e-julieta.webp', TRUE, TRUE),
+(16, 1, 3, 'Pastel de Doce de Leite', 'Recheio cremoso de doce de leite.', 13.00, 'lojas/pastelaria-estrela/produtos/pastel-de-doce-de-leite.webp', TRUE, TRUE),
+(17, 1, 4, 'Batata Frita', 'Porção de batatas fritas crocantes.', 22.00, 'lojas/pastelaria-estrela/produtos/batata-frita.webp', TRUE, TRUE),
+(18, 1, 4, 'Batata com Bacon e Cheddar', 'Batata frita com bacon e cheddar.', 32.00, 'lojas/pastelaria-estrela/produtos/batata-com-bacon-e-cheddar.webp', TRUE, TRUE),
+(19, 1, 4, 'Mini Pastéis', 'Porção com 10 mini pastéis.', 35.00, 'lojas/pastelaria-estrela/produtos/mini-pasteis.webp', TRUE, TRUE),
+(20, 1, 4, 'Mandioca Frita', 'Porção de mandioca frita.', 25.00, 'lojas/pastelaria-estrela/produtos/mandioca-frita.webp', TRUE, TRUE),
+(21, 1, 5, 'Coca-Cola 350 ml', 'Refrigerante em lata.', 6.00, 'lojas/pastelaria-estrela/produtos/coca-cola-350-ml.webp', TRUE, FALSE),
+(22, 1, 5, 'Guaraná Antarctica 350 ml', 'Refrigerante em lata.', 6.00, 'lojas/pastelaria-estrela/produtos/guarana-antarctica-350-ml.webp', TRUE, FALSE),
+(23, 1, 5, 'Coca-Cola 2 Litros', 'Refrigerante de dois litros.', 14.00, 'lojas/pastelaria-estrela/produtos/coca-cola-2-litros.webp', TRUE, FALSE),
+(24, 1, 5, 'Suco de Laranja', 'Suco natural de laranja 500 ml.', 10.00, 'lojas/pastelaria-estrela/produtos/suco-de-laranja.webp', TRUE, FALSE),
+(25, 1, 5, 'Água Mineral', 'Água mineral sem gás 500 ml.', 3.50, 'lojas/pastelaria-estrela/produtos/agua-mineral.webp', TRUE, FALSE);
 -- GRUPOS DE ADICIONAIS
 INSERT INTO grupos_adicionais (
     id_grupo, id_loja, nome,
@@ -974,18 +975,33 @@ SET h.id_usu = p.id_usu
 WHERE p.id_loja = 1 AND p.id_usu = 1 AND p.id_pedido IN (1,2,3,5,10,17,26,33,38,51,65) AND p.numero_pedido = LPAD(p.id_pedido,6,'0') AND h.situacao_anterior IS NULL AND h.situacao_nova = 'pendente';
 SELECT situacao, COUNT(*) AS quantidade FROM pedidos WHERE id_usu = 1 GROUP BY situacao;
 
-
--- Exclusivamente para banco de desenvolvimento com os dados de teste enviados.
+USE pastry_menu;
 START TRANSACTION;
-UPDATE pedidos p JOIN usuarios u ON u.id_usu = 1
-SET p.id_usu = u.id_usu, p.nome_cliente = u.nome, p.celular_cliente = u.telefone
-WHERE p.id_loja = 1 AND p.id_pedido IN (1,2,3,5,10,17,26,33,38,51,65)
-AND p.numero_pedido = LPAD(p.id_pedido,6,'0');
-UPDATE avaliacoes a JOIN pedidos p ON p.id_pedido = a.id_pedido AND p.id_loja = a.id_loja
-SET a.id_usu = p.id_usu
-WHERE p.id_loja = 1 AND p.id_usu = 1 AND p.id_pedido IN (1,2,3,5,10,17,26,33,38,51,65) AND p.numero_pedido = LPAD(p.id_pedido,6,'0');
-UPDATE historico_situacoes_pedido h JOIN pedidos p ON p.id_pedido = h.id_pedido
-SET h.id_usu = p.id_usu
-WHERE p.id_loja = 1 AND p.id_usu = 1 AND p.id_pedido IN (1,2,3,5,10,17,26,33,38,51,65) AND p.numero_pedido = LPAD(p.id_pedido,6,'0') AND h.situacao_anterior IS NULL AND h.situacao_nova = 'pendente';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-de-carne.webp' WHERE id_loja=1 AND id_produto=1 AND nome='Pastel de Carne';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-de-queijo.webp' WHERE id_loja=1 AND id_produto=2 AND nome='Pastel de Queijo';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-de-frango.webp' WHERE id_loja=1 AND id_produto=3 AND nome='Pastel de Frango';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-de-pizza.webp' WHERE id_loja=1 AND id_produto=4 AND nome='Pastel de Pizza';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-de-presunto-e-queijo.webp' WHERE id_loja=1 AND id_produto=5 AND nome='Pastel de Presunto e Queijo';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-de-calabresa.webp' WHERE id_loja=1 AND id_produto=6 AND nome='Pastel de Calabresa';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-de-frango-com-catupiry.webp' WHERE id_loja=1 AND id_produto=7 AND nome='Pastel de Frango com Catupiry';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-de-carne-com-queijo.webp' WHERE id_loja=1 AND id_produto=8 AND nome='Pastel de Carne com Queijo';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-de-bacon.webp' WHERE id_loja=1 AND id_produto=9 AND nome='Pastel de Bacon';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-de-quatro-queijos.webp' WHERE id_loja=1 AND id_produto=10 AND nome='Pastel de Quatro Queijos';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-estrela.webp' WHERE id_loja=1 AND id_produto=11 AND nome='Pastel Estrela';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-de-costela.webp' WHERE id_loja=1 AND id_produto=12 AND nome='Pastel de Costela';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-de-chocolate.webp' WHERE id_loja=1 AND id_produto=13 AND nome='Pastel de Chocolate';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-de-banana.webp' WHERE id_loja=1 AND id_produto=14 AND nome='Pastel de Banana';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-romeu-e-julieta.webp' WHERE id_loja=1 AND id_produto=15 AND nome='Pastel Romeu e Julieta';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/pastel-de-doce-de-leite.webp' WHERE id_loja=1 AND id_produto=16 AND nome='Pastel de Doce de Leite';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/batata-frita.webp' WHERE id_loja=1 AND id_produto=17 AND nome='Batata Frita';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/batata-com-bacon-e-cheddar.webp' WHERE id_loja=1 AND id_produto=18 AND nome='Batata com Bacon e Cheddar';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/mini-pasteis.webp' WHERE id_loja=1 AND id_produto=19 AND nome='Mini Pastéis';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/mandioca-frita.webp' WHERE id_loja=1 AND id_produto=20 AND nome='Mandioca Frita';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/coca-cola-350-ml.webp' WHERE id_loja=1 AND id_produto=21 AND nome='Coca-Cola 350 ml';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/guarana-antarctica-350-ml.webp' WHERE id_loja=1 AND id_produto=22 AND nome='Guaraná Antarctica 350 ml';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/coca-cola-2-litros.webp' WHERE id_loja=1 AND id_produto=23 AND nome='Coca-Cola 2 Litros';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/suco-de-laranja.webp' WHERE id_loja=1 AND id_produto=24 AND nome='Suco de Laranja';
+UPDATE produtos SET caminho_imagem = 'lojas/pastelaria-estrela/produtos/agua-mineral.webp' WHERE id_loja=1 AND id_produto=25 AND nome='Água Mineral';
 COMMIT;
-SELECT situacao, COUNT(*) AS quantidade FROM pedidos WHERE id_usu = 1 GROUP BY situacao;
+
+

@@ -2052,3 +2052,37 @@ main.pm-checkout{max-width:none;width:100%;margin:0;padding:32px 24px 64px;backg
 .sc-checkout-panel .sc-aside-details .sc-line{font-size:13px;gap:10px;margin:8px 0}
 .sc-checkout-panel .sc-aside-details .sc-line span{min-width:0;overflow-wrap:anywhere}
 .sc-checkout-panel .sc-aside-details .sc-line b{white-space:nowrap}
+
+
+/* Minha área — gestão de estabelecimentos */
+.mp-page .mp-business{padding:20px;border-radius:16px;min-height:0}
+.mp-business-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.mp-business-head h2{display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:-.35px;margin:0 0 7px}
+.mp-business-head p{font-size:13px;color:#796d65;margin:0;line-height:1.5}
+.mp-business-count{flex-shrink:0;background:#f6eee6;border:1px solid #eee0d3;color:#765239;font-size:11px;font-weight:700;border-radius:7px;padding:6px 10px}
+.mp-business-list{display:grid;gap:10px}
+.mp-page .mp-business-store{display:flex;align-items:center;gap:14px;padding:14px;margin:0;border:1px solid #e9dfd7;border-radius:12px;background:#fffaf5;min-width:0}
+.mp-business-logo{position:relative;display:grid;place-items:center;width:64px;height:64px;flex:0 0 64px;background:#ffedce;border:1px solid #efdfc6;border-radius:12px;overflow:hidden;color:#985b24}
+.mp-business-logo svg{width:28px;height:28px}
+.mp-business-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.mp-business-logo img[hidden]{display:none}
+.mp-business-info{flex:1;min-width:0}
+.mp-business-info small{font-size:9px;letter-spacing:.7px;color:#94633b;font-weight:800}
+.mp-business-info h3{font-size:17px;line-height:1.3;margin:4px 0;color:#341d18;overflow-wrap:anywhere}
+.mp-business-info p,.mp-business-empty p{font-size:12px;color:#796d65;margin:0;line-height:1.5}
+.mp-page .mp-business-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:12px;font-weight:750;padding:11px 14px;border-radius:8px;white-space:nowrap;flex-shrink:0}
+.mp-business-action svg{width:15px;height:15px}
+.mp-business-empty{display:flex;align-items:center;gap:14px;padding:14px;border:1px dashed #e9dfd7;border-radius:12px}
+@media(max-width:600px){.mp-page .mp-business{padding:14px}.mp-business-head h2{font-size:17px}.mp-page .mp-business-store{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:12px}.mp-business-logo{width:52px;height:52px;flex-basis:52px}.mp-page .mp-business-action{grid-column:1/-1;width:100%}.mp-business-info h3{font-size:15px}}
+
+/* Home e rodapé — estilos isolados */
+.ph-renovada .ph-hero{background:linear-gradient(110deg,#341d18,#57251b);padding-block:clamp(30px,5vw,70px)}
+.ph-renovada .ph-hero h1{font-size:clamp(34px,4.5vw,68px);max-width:760px;line-height:1.06}
+.ph-renovada .ph-hero .ph-kicker{color:#ffcf48}.ph-renovada .ph-hero-foto{height:clamp(220px,27vw,400px);background:#ffffff0a;border:1px solid #ffffff20;border-radius:20px}.ph-renovada .ph-hero-foto img{object-fit:cover}
+.ph-renovada .ph-cta{background:#ffcb32;color:#341d18;min-height:48px}.ph-renovada .ph-cta:hover{background:#ffdc70;color:#341d18}
+.ph-renovada .ph-section h2{letter-spacing:-.6px}.ph-renovada .ph-section{padding-block:clamp(22px,3vw,42px)}
+.ph-renovada .ph-top-vendas article,.ph-renovada .ph-feature-grid article{border-radius:14px;border:1px solid #e9ded4;box-shadow:0 3px 12px #341d1808}
+.ph-renovada .ph-visite{padding-bottom:48px}.ph-renovada .ph-review-section{background:#f8eee4}
+.ph-footer.pf-renovado{background:#302117;color:#fff5e8;padding:38px 0 22px;width:100%;font-size:14px}.pf-renovado .pf-wrap{display:block;max-width:1440px;padding-inline:clamp(20px,3.2vw,48px)}
+.pf-renovado .pf-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:start}.pf-renovado .pf-grid section{min-width:0}.pf-renovado .pf-brand img{display:block;width:190px;max-width:100%;height:142px;object-fit:contain;object-position:left center;margin-bottom:12px}.pf-renovado h2{font-size:17px;font-weight:700;color:#ffca36;margin:12px 0 14px}.pf-renovado p{font-size:14px;line-height:1.65;color:#e7d9cd;margin:8px 0;max-width:390px}.pf-renovado nav{display:grid;justify-items:start;gap:8px}.pf-renovado nav button{padding:3px 0;color:#fff5e8;font:inherit;text-align:left;cursor:pointer}.pf-renovado nav button:hover{color:#ffca36;text-decoration:underline}.pf-renovado .pf-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.pf-renovado .pf-tags span{background:#fff0df;color:#302117;padding:5px 8px;border-radius:4px;font-size:12px;font-weight:650}.pf-renovado .pf-bottom{border-top:1px solid #b68a38;margin-top:30px;padding-top:20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:#e7d9cd}.pf-renovado .pf-bottom small{color:inherit;font-size:inherit}.pf-renovado button:focus-visible{outline:2px solid #ffca36;outline-offset:4px}
+@media(max-width:760px){.pf-renovado .pf-grid{grid-template-columns:1fr 1fr;gap:22px}.pf-renovado .pf-brand{grid-column:1/-1}.pf-renovado .pf-brand img{height:110px;width:150px}.ph-renovada .ph-hero-foto{height:240px}}@media(max-width:480px){.pf-renovado .pf-grid{grid-template-columns:1fr}.pf-renovado .pf-brand{grid-column:auto}.pf-renovado .pf-bottom{flex-direction:column}.ph-renovada .ph-hero-foto{height:200px}}
