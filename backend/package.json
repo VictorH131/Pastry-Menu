@@ -4,19 +4,23 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "node --env-file=.env --import tsx --watch src/server.ts",
     "build": "tsc",
-    "start": "node dist/server.js"
+    "start": "node --env-file=.env dist/server.js"
   },
   "dependencies": {
-    "express": "^5.1.0",
+    "express": "^5.3.0",
+    "google-auth-library": "^11.3.4",
     "helmet": "^8.0.0",
-    "mysql2": "^3.14.0"
+    "multer": "^2.5.0",
+    "mysql2": "^3.14.0",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@types/express": "^5.0.0",
-    "@types/node": "^22.0.0",
-    "tsx": "^4.19.0",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^22.20.5",
+    "tsx": "^4.23.15",
     "typescript": "~5.8.3"
   }
 }

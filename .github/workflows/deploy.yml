@@ -1,0 +1,71 @@
+name: Pastry Menu - CI e Deploy Local
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pastry-menu-local-deploy
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validar frontend e backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+      - name: Validar frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          npm audit --audit-level=high
+      - name: Validar backend
+        working-directory: backend
+        run: |
+          npm ci
+          npm run build
+          npm audit --audit-level=high
+
+  deploy:
+    name: Atualizar Docker no computador local
+    needs: validate
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 30
+    environment: local
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+      - name: Verificar Docker e configuracao local
+        run: |
+          docker info | Out-Null
+          docker compose version
+          if (-not (Test-Path '.env')) { throw 'Arquivo .env ausente na raiz do checkout do runner. Configure-o localmente e nao o versione.' }
+      - name: Validar Compose e atualizar servicos
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_ROOT_PASSWORD: ${{ secrets.DB_ROOT_PASSWORD }}
+          Auth_Google_SECRET: ${{ secrets.AUTH_GOOGLE_SECRET }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:DB_PASSWORD)) { throw 'Configure DB_PASSWORD nos GitHub Secrets.' }
+          if ([string]::IsNullOrWhiteSpace($env:DB_ROOT_PASSWORD)) { throw 'Configure DB_ROOT_PASSWORD nos GitHub Secrets.' }
+          $files = @('--env-file', '.env', '-f', 'docker/compose.yaml', '-f', 'docker/compose.prod.yaml')
+          docker compose @files config --quiet
+          if ($LASTEXITCODE -ne 0) { throw 'Compose invalido.' }
+          docker compose @files up -d --build --remove-orphans --wait --wait-timeout 180
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao iniciar ou validar os containers.' }
+          docker compose @files ps

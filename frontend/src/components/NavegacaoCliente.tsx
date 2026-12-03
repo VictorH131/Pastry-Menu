@@ -1,0 +1,2 @@
+type Props={pagina:string;onHome:()=>void;onCatalogo:()=>void;onPedidos:()=>void;onArea:()=>void};
+export default function NavegacaoCliente(p:Props){return <nav className="header-nav ph-nav" aria-label="Menu principal">{[['inicio','Início',p.onHome],['catalogo','Catálogo',p.onCatalogo],['pedidos','Pedidos',p.onPedidos],['area','Minha página',p.onArea]].map(([id,nome,acao])=><button key={String(id)} type="button" disabled={!acao} aria-current={p.pagina===id?'page':undefined} onClick={typeof acao==='function'?acao:undefined}>{String(nome)}</button>)}</nav>}

@@ -30,6 +30,7 @@
 
     // Não gera arquivos JavaScript pelo TypeScript
     "noEmit": true,
+    "types": ["vite/client"],
 
     // Habilita a transformação moderna do JSX
     "jsx": "react-jsx",

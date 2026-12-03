@@ -1,0 +1,22 @@
+services:
+  backend:
+    build:
+      target: development
+    volumes:
+      - ../backend/src:/app/src
+    environment:
+      NODE_ENV: development
+  frontend:
+    build:
+      target: development
+    volumes:
+      - ../frontend/src:/app/src
+      - ../frontend/index.html:/app/index.html:ro
+      - ../frontend/vite.config.ts:/app/vite.config.ts:ro
+    environment:
+      VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+  proxy:
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./Caddyfile.dev:/etc/caddy/Caddyfile:ro
